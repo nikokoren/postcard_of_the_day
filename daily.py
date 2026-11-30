@@ -18,7 +18,8 @@ been all the way through. Both fall out of the same trick: the day
 number picks a position, and a hash of the card id sorts the pool into
 a shuffle that is stable everywhere and reshuffles each time round.
 
-A day that has already been published does not change. The feed carries
+A card that has already been published does not change its picture. An
+applicable hand-written correction can refresh its title. The feed carries
 three days, so two of them were on screens before this run started, and
 they are carried across from the live file rather than chosen again --
 see picks_for_day.
@@ -1230,7 +1231,7 @@ def still_stands(standing, probe, banned=()):
     return image_ok(standing[0])
 
 
-def picks_for_day(entries, cells, that_day, published, probe):
+def picks_for_day(entries, cells, that_day, published, probe, refresh_captions=True):
     """
     One day's picks, cell by cell, preferring whatever has already been
     published for that day. Returns (picks, carried, probed, misses).
@@ -1252,9 +1253,12 @@ def picks_for_day(entries, cells, that_day, published, probe):
     probed and a skip there disagrees with the unprobed copy published
     yesterday.
 
-    So a published pick stands. The one thing that unseats it is its
-    image having gone, which is worse than the change -- and that is
-    only looked for on the middle day, the one about to be everybody's.
+    So a published image stands. An applicable editorial correction can
+    refresh its title without changing the image, date or place. The
+    source-language Graz feed opts out of English caption refreshes.
+    An explicit veto or a dead image can still unseat a published card.
+    Image liveness is only probed on the middle day, the one about to
+    be everybody's.
 
     A card dropped from the pool between runs therefore keeps the day it
     already holds and loses every day after it, which is what score.py
@@ -1265,11 +1269,18 @@ def picks_for_day(entries, cells, that_day, published, probe):
     # resolved, so this costs a handful of lookups rather than a pass
     # over the pool.
     banned = {image_url(e) for e in entries if e["id"] in vetoed()}
+    by_image = {image_url(e): e for e in entries} if refresh_captions else {}
+    title_at = PICK_FIELDS.index("title")
 
     picks, carried, probed, misses = {}, 0, 0, 0
     for key in cells:
         standing = published.get(key)
         if still_stands(standing, probe, banned):
+            entry = by_image.get(standing[0])
+            fixed = corrected(entry) if entry is not None else None
+            if fixed:
+                standing = standing.copy()
+                standing[title_at] = title_line(dict(entry, te=fixed))
             picks[key] = standing
             carried += 1
             continue
@@ -1614,7 +1625,7 @@ def curate_manifest(entries, day, path):
         cycle = day_index(day) // total
         free = [e for e in order_for(pool, key, cycle)
                 if str(e["id"]) not in starred() and e["id"] not in vetoed()]
-        free = preferences.rank(free)
+        free = preferences.for_review(free)
         # Never past the budget, so the last cell in is trimmed rather
         # than the file overrunning. A cell that would only fit in part
         # is still worth offering: its header says how many more it
@@ -1730,7 +1741,7 @@ def graz_feed(entries, day, check, path=GRAZ_PATH):
         key_day = str(day_index(that_day))
         picks, kept, _, missed = picks_for_day(
             entries, [GRAZ_CELL], that_day, published.get(key_day) or {},
-            check and shift == 0)
+            check and shift == 0, refresh_captions=False)
         days[key_day] = picks
         carried += kept
         misses += missed

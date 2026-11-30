@@ -4,10 +4,11 @@ A text flag requests an editorial rewrite, even when the text is already
 English. Translate the meaning, then write a concise caption that belongs on
 the panel. Do not merely reproduce the archive's punctuation in English.
 
-- Use `Place. Subject` when the source identifies both, for example
-  `Chinon. Entrance to the castle`. Use a subject alone when no place is
-  recorded. Keep a coherent map title such as `Railroads of New Hampshire`
-  rather than forcing it into that pattern.
+- Write one natural English headline led by the place, subject or event
+  that distinguishes the card. `Place. Subject` is useful when the source
+  identifies both, for example `Chinon. Entrance to the castle`, but is
+  not mandatory. Keep a coherent phrase rather than forcing a separator;
+  use a subject alone when no place is recorded.
 - Use sentence case and normal punctuation, with proper names capitalized.
   Keep building, street, person and business names intact. Use established
   English place names where unambiguous; do not translate a name literally.

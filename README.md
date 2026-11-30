@@ -213,6 +213,11 @@ gone, which is worse than the change, and that is looked for on the
 middle day alone. `--recompute` ignores the published feed, for when
 something wrong has been published and needs to be unstuck.
 
+An applicable hand-written correction can refresh a carried card's title on
+the next feed build. Its image, date and place stay as published; an ordinary
+new translation does not replace a carried caption. The dedicated Graz feed
+continues to carry its source-language text without English refreshes.
+
 One consequence worth naming: a card dropped from the pool keeps the day
 it already holds and loses every day after it, which is what `score.py`
 means by a card being out of *tomorrow's* picks. Another: a carried pick
@@ -787,15 +792,20 @@ text flags. A text flag is not an image vote, and an unreviewed item is not a
 negative example.
 
 The curation page puts **Suggested highlights** first and shows the counts
-behind each suggestion. A motif needs at least 12 stars, at least 80% positive
-image votes, and four distinct reviewed source captions. Within equal scores,
-the existing rotation order is preserved. Suggestions do not add stars.
+behind each suggestion. Like maps, ranking compares a subject's star rate
+with the overall rate, tempered by 20 votes at that overall rate. A subject
+needs eight image votes and four distinct reviewed captions to get a score.
+Matching subject scores are averaged, and equal scores preserve rotation
+order. Postcards use caption-derived subject motifs because their pool has
+no map-style theme/subject tags; country, era and orientation are not treated
+as subject votes. Suggestions do not add stars.
 
 A motif with at least 10 image votes, at least 90% vetoes, and four distinct
 captions is usually skipped in daily selection. An explicit star overrides
-that inference; a veto still wins a star/veto conflict. Curation leaves
-inferred exclusions available, labelled **Usually skipped**, so they can be
-reconsidered. If every existing stand-in is unsuitable, the existing fallback
+that inference; a veto still wins a star/veto conflict. As in maps, curation
+also leaves consistently unwanted motifs out of its suggestions. This does
+not write vetoes or remove cards from the pool. If every existing stand-in
+is unsuitable, the existing fallback
 remains rather than emptying a cell or borrowing tomorrow's picture. This is
 an evidence-based motif suggestion, not a visual assessment of an unseen scan.
 
@@ -808,3 +818,7 @@ Text flags request editorial cleanup as well as translation. See
 proper-name rules and 120-character limit. New or edited corrections receive
 a style check before the rewrite workflow can merge its PR; old corrections
 are not mass-reformatted. Mechanical checks establish formatting, not accuracy.
+New captions are also checked against the actual display cleaner and title
+limit before a rewrite PR is opened. A full review handoff may repeat saved
+votes for cards that left the pool; genuinely new votes still require a
+current card, including a change of decision type on a removed card.

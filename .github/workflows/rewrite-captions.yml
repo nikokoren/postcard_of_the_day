@@ -213,8 +213,9 @@ jobs:
               Nafplio as "Napple".
             - Read CAPTION_STYLE.md. A flag requests editorial formatting
               as well as translation, even when the caption is already
-              English. Prefer Place. Subject where the source supports it,
-              sentence case, and a concise complete caption of 60-90
+              English. Lead with the place, subject or event that identifies
+              the card; use Place. Subject only where it reads naturally.
+              Use sentence case and a concise complete caption of 60-90
               characters (120 maximum). Preserve proper names and meaning;
               remove catalogue numbers, series boilerplate, duplicated
               bilingual text and redundant imprint details. Do not invent
@@ -240,6 +241,12 @@ jobs:
             Change corrections.json and nothing else. Do not commit, do not
             push, and do not open a pull request -- the workflow does that
             with whatever you leave in the working tree.
+
+      - name: Check new captions fit the panel
+        if: steps.waiting.outputs.pending != '0' && steps.gate.outputs.ready == 'true'
+        run: |
+          git show HEAD:corrections.json > "$RUNNER_TEMP/caption-before-rewrite.json"
+          python3 caption_style.py --base "$RUNNER_TEMP/caption-before-rewrite.json"
 
       # Deliberately not Claude's job. Opening the pull request is
       # mechanical, and leaving it to the prompt means it depends on which
@@ -301,8 +308,9 @@ jobs:
             echo '```'
             echo
             echo "Each entry carries the fault it fixes in its note. Merging"
-            echo "puts these on the panel from day three onward -- a published"
-            echo "day keeps the caption it was published with."
+            echo "applies these on the next feed build, including the title"
+            echo "of a carried card. Its published image, date and place stay"
+            echo "as they were; the source-language Graz feed is unchanged."
           } > body.md
           # The branch is pushed by this point, so nothing is lost if the
           # pull request itself is refused -- which it is, by default:

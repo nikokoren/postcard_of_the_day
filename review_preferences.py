@@ -51,23 +51,31 @@ class Preferences:
                          for key in self.patterns}
         seen = set()
         reviewed = self.stars | self.vetoes
+        approved_count = reviewed_count = 0
         for entry in entries:
             item = str(entry["id"])
             if item in seen or item not in reviewed:
                 continue
             seen.add(item)
             vote = "vetoed" if item in self.vetoes else "starred"
+            reviewed_count += 1
+            approved_count += vote == "starred"
             for key in self.matches(entry):
                 row = self.evidence[key]
                 row[vote] += 1
                 row["titles"].add(normalized(entry.get("t") or ""))
+        self.baseline = approved_count / reviewed_count if reviewed_count else 0
         for row in self.evidence.values():
             yes, no = row["starred"], row["vetoed"]
             total = yes + no
             independent = len(row["titles"]) >= 4
+            # Match the maps approach: twenty votes at the overall star
+            # rate temper small samples. Only reviewed motifs get a score.
+            row["lift"] = ((yes + 20 * self.baseline) / (total + 20)
+                           - self.baseline) if independent and total >= 8 else 0
             row["action"] = (
                 "avoid" if independent and total >= 10 and no / total >= .9 else
-                "highlight" if independent and yes >= 12 and yes / total >= .8 else
+                "highlight" if row["lift"] > 0 else
                 "neutral")
 
     def matches(self, entry):
@@ -80,7 +88,7 @@ class Preferences:
 
     def advice(self, entry):
         matches = [key for key in self.matches(entry)
-                   if self.evidence[key]["action"] != "neutral"]
+                   if self.evidence[key]["lift"] or self.evidence[key]["action"] == "avoid"]
         # An unwanted motif wins a clash with a generally popular setting.
         matches.sort(key=lambda key: (
             self.evidence[key]["action"] != "avoid",
@@ -88,11 +96,13 @@ class Preferences:
         if not matches:
             return {"action": "neutral", "reason": "", "score": 0}
         key = matches[0]
-        row = self.evidence[key]
-        yes, no = row["starred"], row["vetoed"]
-        return {"action": row["action"], "motif": key,
-                "reason": f"{self.labels[key]}: {yes} starred, {no} vetoed",
-                "score": yes / (yes + no) if row["action"] == "highlight" else -1}
+        score = sum(self.evidence[term]["lift"] for term in matches) / len(matches)
+        avoided = any(self.evidence[term]["action"] == "avoid" for term in matches)
+        action = "avoid" if avoided else "highlight" if score > 0 else "neutral"
+        reasons = [f"{self.labels[term]}: {self.evidence[term]['starred']} starred, "
+                   f"{self.evidence[term]['vetoed']} vetoed" for term in matches]
+        return {"action": action, "motif": key, "reason": "; ".join(reasons),
+                "score": -1 if avoided else score}
 
     def select(self, candidates, stars, vetoes):
         """Skip learned unwanted motifs, without creating a new empty cell.
@@ -111,6 +121,11 @@ class Preferences:
         # Stable ties preserve the cell's existing rotation order.
         return sorted(entries, key=lambda entry: -self.advice(entry)["score"])
 
+    def for_review(self, entries):
+        """Do not ask again about subjects consistently rejected in review."""
+        return self.rank([entry for entry in entries
+                          if self.advice(entry)["action"] != "avoid"])
+
 
 @lru_cache(maxsize=1)
 def current():
@@ -127,7 +142,9 @@ def current():
 
 if __name__ == "__main__":
     model = current()
+    print(f"Overall reviewed star rate: {model.baseline:.1%}")
     for key, row in model.evidence.items():
         print(f"{row['action']:9s} {model.labels[key]}: "
               f"{row['starred']} starred, {row['vetoed']} vetoed, "
-              f"{len(row['titles'])} distinct reviewed captions")
+              f"{len(row['titles'])} distinct reviewed captions, "
+              f"smoothed lift {row['lift']:+.3f}")

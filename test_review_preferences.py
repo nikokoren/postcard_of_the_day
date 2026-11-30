@@ -55,6 +55,12 @@ class PreferencesTest(unittest.TestCase):
         self.assertEqual(model.select(original, set(), set()), original)
         self.assertEqual(model.select([], set(), set()), [])
 
+    def test_review_queue_omits_consistently_unwanted_motifs(self):
+        model = self.model()
+        unwanted, other = card("new", "Infantry formation"), card("other", "Harbour")
+        self.assertEqual(model.for_review([unwanted, other]), [other])
+        self.assertEqual(model.for_review([unwanted]), [])
+
     def test_map_motifs_are_trained_separately(self):
         model = self.model("Cadastral plat", "map")
         self.assertEqual(model.advice(card("new", "Cadastral plat"))["action"], "avoid")
@@ -62,10 +68,27 @@ class PreferencesTest(unittest.TestCase):
 
     def test_highlight_rank_and_evidence(self):
         entries = [card(i, f"Lake number {i}") for i in range(12)]
-        model = preferences.Preferences(entries, {"starred": [e["id"] for e in entries]})
+        others = [card(f"other-{i}", f"Street scene {i}") for i in range(12)]
+        model = preferences.Preferences(entries + others, {
+            "starred": [e["id"] for e in entries],
+            "vetoed": [e["id"] for e in others]})
         neutral, first, second = card("n", "Harbour"), card("a", "Lake A"), card("b", "Lake B")
         self.assertEqual(model.rank([neutral, first, second]), [first, second, neutral])
         self.assertIn("12 starred, 0 vetoed", model.advice(first)["reason"])
+
+    def test_highlight_score_compares_with_overall_review_rate(self):
+        liked = [card(f"l{i}", f"Lake number {i}") for i in range(8)]
+        disliked = [card(f"d{i}", f"Lake scene {i}") for i in range(2)]
+        elsewhere = [card(f"e{i}", f"Street scene {i}") for i in range(90)]
+        model = preferences.Preferences(liked + disliked + elsewhere, {
+            "starred": [e["id"] for e in liked + elsewhere],
+            "vetoed": [e["id"] for e in disliked]})
+        # 8/10 is not a highlight when the overall star rate is 98/100.
+        advice = model.advice(card("new", "Lake view"))
+        self.assertEqual(advice["action"], "neutral")
+        self.assertLess(advice["score"], 0)
+        expected = (8 + 20 * .98) / 30 - .98
+        self.assertAlmostEqual(advice["score"], expected)
 
     def test_stale_correction_is_not_training_input(self):
         entries = [card(i, f"Subject {i}") for i in range(10)]
