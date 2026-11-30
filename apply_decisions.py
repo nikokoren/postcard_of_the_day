@@ -12,10 +12,10 @@ What it checks, and why each one:
 
   the block is for this queue      a postcard block must not land in the
                                    maps repo and silently veto by id
-  every id exists in the pool      a typo, a truncated paste or a block
-                                   from an older pool would otherwise
-                                   write ids that match nothing, and the
-                                   mistake would be invisible
+  new decisions use current ids    saved decisions may outlive cards in
+                                   the pool and can be safely repeated;
+                                   a new decision must still name a
+                                   current card
   reviewed_to only moves forward   the date is a high-water mark, so a
                                    block from inside a window already
                                    reviewed keeps the later date -- and
@@ -75,13 +75,18 @@ def main():
     except (OSError, ValueError):
         curation = {}
 
-    known = pool_ids()
+    before_v = set(str(i) for i in (curation.get("vetoed") or []))
+    before_f = set(str(i) for i in (curation.get("untranslate") or []))
+    before_s = set(str(i) for i in (curation.get("starred") or []))
     vetoed = [str(i) for i in (block.get("vetoed") or [])]
     starred = [str(i) for i in (block.get("starred") or [])]
     flags = block.get("untranslate") or []
     flag_ids = [str(f.get("id") if isinstance(f, dict) else f) for f in flags]
 
-    unknown = sorted({i for i in vetoed + starred + flag_ids if i not in known})
+    new_ids = ((set(vetoed) - before_v)
+               | (set(starred) - before_s)
+               | (set(flag_ids) - before_f))
+    unknown = sorted(new_ids - pool_ids())
     if unknown:
         return fail("{} id(s) are not in the pool, e.g. {}; refusing the "
                     "whole block".format(len(unknown), ", ".join(unknown[:5])))
@@ -100,9 +105,6 @@ def main():
     now_to = block.get("reviewed_to") or block.get("to") or ""
     reviewed_to = max(was_to, now_to) if (was_to and now_to) else (now_to or was_to)
 
-    before_v = set(str(i) for i in (curation.get("vetoed") or []))
-    before_f = set(str(i) for i in (curation.get("untranslate") or []))
-    before_s = set(str(i) for i in (curation.get("starred") or []))
     after_v = before_v | set(vetoed)
     after_f = before_f | set(flag_ids)
     # A veto outranks a star: the two can only disagree if somebody

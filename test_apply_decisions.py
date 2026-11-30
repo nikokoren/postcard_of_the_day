@@ -101,6 +101,20 @@ def main():
     rc, out, after, _ = run(block())
     check("an empty block cannot un-veto", after["vetoed"] == ["a"], str(after))
 
+    archived = dict(BASE, vetoed=["old-veto"], starred=["old-star"],
+                    untranslate=["old-flag"])
+    handoff = block(vetoed=["old-veto", "b"], starred=["old-star", "c"],
+                    untranslate=["old-flag", "d"])
+    rc, out, after, _ = run(handoff, curation=archived)
+    check("a full handoff can repeat saved decisions on removed cards",
+          rc == 0 and after == {
+              "vetoed": ["b", "old-veto"], "starred": ["c", "old-star"],
+              "untranslate": ["d", "old-flag"], "reviewed_to": "2026-10-24",
+          }, out + str(after))
+    rc, out, after, _ = run(block(vetoed=["old-star", "b"]), curation=archived)
+    check("a new decision on a removed card still refuses the block",
+          rc == 1 and "old-star" in out and after == archived, out + str(after))
+
     rc, out, after, notes = run(block(untranslate=[
         {"id": "b", "title": "Grisons", "source": "Graubünden", "lang": "de"}]))
     check("a text flag is recorded", rc == 0 and after["untranslate"] == ["b"],

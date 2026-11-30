@@ -3698,5 +3698,55 @@
   "note": "French-catalogued. 'Mosque Keit Bey' is the mosque named for Keit Bey (Qaitbay); Keit Bey is a person's name and is kept, with the proper 'of' construction rather than an adjectival 'Keit Bey Mosque'.",
   "title": "Cairo, Mosque of Keit Bey",
   "was": "Cairo, Mosque Keit Bey"
+ },
+ "loc:2020760461": {
+  "note": "Regina di Saba is Queen of Sheba in English, not Queen of Saba. Put place first and use sentence case. The attribution to the Queen of Sheba is the archive's wording, not a new historical identification.",
+  "title": "Axum. Obelisk of the Queen of Sheba",
+  "was": "Axum Obelisco Della Regina DI Saba"
+ },
+ "loc:2025703767": {
+  "note": "Translate French plantation de bananiers as banana plantation. Separate place from subject with a full stop and retain the historical regional name Mayumbe.",
+  "title": "Mayumbe, Congo. Banana plantation",
+  "was": "Congo Mayumbe. Plantation de bananiers"
+ },
+ "loc:2025707209": {
+  "note": "Translate the French gateway and tower wording, preserve Narbonnaise as a proper name, and remove the redundant parenthetical Cite from the place-first caption.",
+  "title": "Carcassonne. Gateway of the Narbonnaise tower",
+  "was": "Carcassonne (Cite), Porte de la Tour Narbonnaise"
+ },
+ "loc:2025711091": {
+  "note": "The Italian caption was mostly translated already. Preserve Portofino Mare as the source place name and use the Place. Subject format instead of the catalogue dash.",
+  "title": "Portofino Mare. The harbour",
+  "was": "Portofino Mare - Il porto"
+ },
+ "loc:2025712347": {
+  "note": "Universitaria describes the library, not an unrelated University in a string of catalogue fragments. Translate the institution descriptor and combine the duplicated library wording into one concise subject.",
+  "title": "Alessandrina University Library. Portico and entrance",
+  "was": "Biblioteca Alessandrina - Universitaria - Portico e ingresso alla biblioteca"
+ },
+ "onb:AK025_267": {
+  "note": "Bohmisches Mittelgebirge is the named Bohemian Central Uplands, not the literal Low Mountains. Use a coherent geographical caption in sentence case instead of two disjoint catalogue labels.",
+  "title": "Elbe valley in the Bohemian Central Uplands",
+  "was": "Elbetal, Böhmisches Mittelgebirge"
+ },
+ "onb:AK057_104": {
+  "note": "Kronstadt is a historical place name and should not be translated literally or confused with the Russian city. The pool place field identifies Brasov in Romania; retain the historical name and add the modern name for clarity. No subject is recorded, so none is invented.",
+  "title": "Kronstadt (Brașov)",
+  "was": "Kronstadt"
+ },
+ "onb:AK105_475": {
+  "note": "Retain Fiume and Szapary as historical proper names; riva describes the waterfront. Separate place and subject with a full stop and preserve the accent in Szapary as recorded by the source.",
+  "title": "Fiume. Szapáry waterfront",
+  "was": "Fiume, Riva Szapáry"
+ },
+ "onb:AK111_357": {
+  "note": "The translation already conveys the source meaning. Retain the historical city name and New qualifier, and format place and subject consistently rather than keeping the catalogue comma.",
+  "title": "Constantinople. New Galata Bridge",
+  "was": "Constantinople, Nouveau Pont de Galata"
+ },
+ "rijks:NG-2016-50-68": {
+  "note": "This is already the correct place name, not Dutch vocabulary to translate. A place-only caption is complete when the archive supplies no subject; retain its spelling and hyphen without inventing a scene description.",
+  "title": "Nieuw-Nickerie",
+  "was": "Nieuw-Nickerie"
  }
 }
