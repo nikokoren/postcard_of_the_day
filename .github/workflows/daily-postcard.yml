@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: daily-postcard
@@ -85,10 +86,12 @@ jobs:
         continue-on-error: true
         run: python3 daily.py --curate
 
-      # And draw them both, into docs/ where Pages serves them.
-      - name: Draw the review page
-        continue-on-error: true
-        run: python3 review_page.py
+      # Regenerate both snapshots from current inputs and render linked
+      # thumbnails. Pages publishes these files; it does not run Python.
+      - name: Rebuild current review snapshots and pages
+        # Required and offline: optional image probes above must not leave
+        # HTML pointing at old decisions or old caption corrections.
+        run: python3 rebuild_reviews.py
 
       - name: Commit and push
         run: |
@@ -116,3 +119,8 @@ jobs:
             echo "Could not push after 3 attempts"
             exit 1
           fi
+
+      - name: Publish updated review pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent

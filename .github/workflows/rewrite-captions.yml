@@ -37,6 +37,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
   pull-requests: write
   issues: write
   id-token: write
@@ -398,4 +399,5 @@ jobs:
             exit 0
           fi
           echo "checks pass; merging #$NUMBER"
-          gh pr merge "$NUMBER" --squash --delete-branch
+          gh pr merge "$NUMBER" --squash --delete-branch &&
+            gh workflow run refresh-review-pages.yml --ref main
