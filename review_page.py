@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Build the review page from review.json, thumbnails and all.
+Render HTML from the existing review.json and curate.json snapshots.
+Use `python3 rebuild_reviews.py` to refresh those snapshots from current
+curation and corrections before drawing the pages.
 
 Written into docs/ so GitHub Pages serves it, which is what lets the
 reminder link to something current: the page is a snapshot of a window

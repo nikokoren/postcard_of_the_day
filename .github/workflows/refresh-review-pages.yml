@@ -1,0 +1,69 @@
+name: Refresh Review Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - curation.json
+      - corrections.json
+      - pool.json
+      - translations.json
+      - quality.json
+      - daily.py
+      - review_preferences.py
+      - review_page.py
+      - review_page.html
+      - curate_page.html
+      - rebuild_reviews.py
+      - .github/workflows/refresh-review-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-review-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild manifests and pages from current decisions
+        run: python3 rebuild_reviews.py
+      - name: Save fresh review snapshots
+        run: |
+          set -euo pipefail
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          for attempt in 1 2 3; do
+            git add review.json curate.json docs
+            if git diff --staged --quiet; then
+              exit 0
+            fi
+            git commit -m "Refresh review pages from current decisions"
+            if git push; then
+              exit 0
+            fi
+            # Regenerate against the latest inputs, rather than rebasing
+            # HTML built from old decisions over a newer review commit.
+            git fetch origin main
+            git reset --hard origin/main
+            python3 rebuild_reviews.py
+          done
+          echo "Could not publish a consistent review snapshot"
+          exit 1
+      - name: Publish the updated Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A GITHUB_TOKEN push does not itself trigger a legacy Pages build.
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent

@@ -1446,7 +1446,7 @@ def load_pool():
 # selftest
 # ============================================================
 
-def review_manifest(entries, day, days, path, skip=0):
+def review_manifest(entries, day, days, path, skip=0, resolve_images=True):
     """
     What is coming, for someone to look at before it ships.
 
@@ -1487,7 +1487,8 @@ def review_manifest(entries, day, days, path, skip=0):
                            False)[0]
                 if got is not None:
                     due.append(got)
-    resolve_loc_iiif(due)
+    if resolve_images:
+        resolve_loc_iiif(due)
 
     found = {}
     for shift in range(days):
@@ -1500,7 +1501,7 @@ def review_manifest(entries, day, days, path, skip=0):
             # otherwise a second pass re-asks about every card refused
             # in the first.
             entry = pick(subset, cell, that_day, False)[0]
-            if entry is None:
+            if entry is None or str(entry["id"]) in vetoed():
                 continue
             # The caption as shown, what it was made from, and the
             # language it was read as. A flag is no use to whoever has
@@ -1584,7 +1585,7 @@ def cell_label_for(key, regions=None):
     return ", ".join(parts) if parts else "Everything"
 
 
-def curate_manifest(entries, day, path):
+def curate_manifest(entries, day, path, resolve_images=True):
     """
     The cells nearest their starring threshold, and enough undecided
     cards in each to clear it.
@@ -1644,7 +1645,8 @@ def curate_manifest(entries, day, path):
         for entry in take:
             rows.setdefault(entry["id"], entry)
 
-    resolve_loc_iiif(list(rows.values()))
+    if resolve_images:
+        resolve_loc_iiif(list(rows.values()))
     scores = load_quality()
     items = [{
         "id": entry["id"],
@@ -2559,11 +2561,13 @@ def main():
 
     if args.review:
         return review_manifest(entries, day, args.review,
-                               os.path.join(HERE, "review.json"), args.skip)
+                               os.path.join(HERE, "review.json"), args.skip,
+                               resolve_images=not args.no_check)
 
     if args.curate:
         return curate_manifest(entries, day,
-                               os.path.join(HERE, "curate.json"))
+                               os.path.join(HERE, "curate.json"),
+                               resolve_images=not args.no_check)
 
     if args.graz:
         return graz_feed(entries, day, not args.no_check)
