@@ -4438,5 +4438,65 @@
   "lang": "fr",
   "shown": "Cairo, Keit Bey Mosque",
   "source": "Cairo, Mosque Keit Bey"
+ },
+ {
+  "id": "loc:2020760461",
+  "lang": "it",
+  "shown": "Axum Obelisk of the Queen of Saba",
+  "source": "Axum Obelisco Della Regina DI Saba"
+ },
+ {
+  "id": "loc:2025703767",
+  "lang": "",
+  "shown": "Congo Mayumbe. Plantation de bananiers",
+  "source": "Congo Mayumbe. Plantation de bananiers"
+ },
+ {
+  "id": "loc:2025707209",
+  "lang": "",
+  "shown": "Carcassonne (Cite), Porte de la Tour Narbonnaise",
+  "source": "Carcassonne (Cite), Porte de la Tour Narbonnaise"
+ },
+ {
+  "id": "loc:2025711091",
+  "lang": "it",
+  "shown": "Portofino Mare - The port",
+  "source": "Portofino Mare - Il porto"
+ },
+ {
+  "id": "loc:2025712347",
+  "lang": "it",
+  "shown": "Biblioteca Alessandrina - University - Portico and entrance to the library",
+  "source": "Biblioteca Alessandrina - Universitaria - Portico e ingresso alla biblioteca"
+ },
+ {
+  "id": "onb:AK025_267",
+  "lang": "de",
+  "shown": "Elbe Valley, Bohemian Low Mountains",
+  "source": "Elbetal, B\u00f6hmisches Mittelgebirge"
+ },
+ {
+  "id": "onb:AK057_104",
+  "lang": "",
+  "shown": "Kronstadt",
+  "source": "Kronstadt"
+ },
+ {
+  "id": "onb:AK105_475",
+  "lang": "",
+  "shown": "Fiume, Riva Szap\u00e1ry",
+  "source": "Fiume, Riva Szap\u00e1ry"
+ },
+ {
+  "id": "onb:AK111_357",
+  "lang": "fr",
+  "shown": "Constantinople, New Galata Bridge",
+  "source": "Constantinople, Nouveau Pont de Galata"
+ },
+ {
+  "id": "rijks:NG-2016-50-68",
+  "lang": "",
+  "shown": "Nieuw-Nickerie",
+  "source": "Nieuw-Nickerie"
  }
 ]
