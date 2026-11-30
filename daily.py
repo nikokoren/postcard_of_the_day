@@ -1161,6 +1161,8 @@ def pick(entries, key, day, check):
     candidates = [e for e in scheduled
                   if e["id"] not in vetoed()
                   and not held_back(e, key)] or scheduled
+    import review_preferences
+    candidates = review_preferences.current().select(candidates, starred(), vetoed())
     if not candidates:
         return None, False
     if not check:
@@ -1576,17 +1578,17 @@ def curate_manifest(entries, day, path):
     The cells nearest their starring threshold, and enough undecided
     cards in each to clear it.
 
-    Ordered by the cell's own rotation rather than by render score, so
-    the cards offered are the ones that cell will actually serve, in the
-    order it will serve them. Sorting by score instead would put the
-    prettiest cards first and leave the cell's real next fortnight
-    unexamined.
+    Suggestions learned from prior image votes come first, with the
+    cell's own rotation breaking ties. Suggestions never become
+    synthetic human stars or vetoes.
 
     Undecided means neither starred nor vetoed. Asking again about a
     card already judged is the thing that makes a queue feel endless,
     and the page cannot know what an earlier pass decided unless this
     file leaves it out.
     """
+    import review_preferences
+    preferences = review_preferences.current()
     regions = regions_in(entries)
     cells = build_cells(entries, regions)
     progress = star_progress(entries, cells)
@@ -1607,12 +1609,12 @@ def curate_manifest(entries, day, path):
         total = len(pool)
         if not total:
             continue
-        # The cell's own order, from its current cycle -- the same
-        # ordering the schedule uses, so what is offered is what is
-        # coming.
+        # Use the current rotation as the stable tie-breaker. The learned
+        # highlight ranking below changes only this review queue.
         cycle = day_index(day) // total
         free = [e for e in order_for(pool, key, cycle)
                 if str(e["id"]) not in starred() and e["id"] not in vetoed()]
+        free = preferences.rank(free)
         # Never past the budget, so the last cell in is trimmed rather
         # than the file overrunning. A cell that would only fit in part
         # is still worth offering: its header says how many more it
@@ -1642,6 +1644,7 @@ def curate_manifest(entries, day, path):
         "item": entry.get("u") or "",
         "holding": entry.get("h") or "",
         "score": (scores.get(entry["id"]) or [None, None])[1],
+        "suggestion": preferences.advice(entry),
     } for entry in rows.values()]
 
     out = {

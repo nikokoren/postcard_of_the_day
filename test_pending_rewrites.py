@@ -71,6 +71,10 @@ def main():
     check("an untranslated caption is explained, not just listed",
           "never translated" in out, out)
 
+    rc, out = run([flag("a", "A caption already in English")], {}, args=["--task"])
+    check("English text flags request editorial formatting too",
+          rc == 0 and "CAPTION_STYLE.md" in out and "120 characters" in out, out)
+
     # The pool moved underneath a flag.
     rc, out = run([flag("a", "Old caption", "Old caption")], {},
                   pool=[{"id": "a", "t": "New caption"}])

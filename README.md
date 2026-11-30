@@ -776,3 +776,35 @@ clone works unchanged.
 
     python3 harvest.py            # Europeana skipped, everything else runs
     EUROPEANA_KEY=... python3 harvest.py
+
+
+## Learning from image reviews
+
+`review_preferences.py` reads the current stars, vetoes and matching caption
+corrections each run. It measures a small, explicit set of subject motifs;
+it does not learn exclusions for countries, archives, or people mentioned in
+text flags. A text flag is not an image vote, and an unreviewed item is not a
+negative example.
+
+The curation page puts **Suggested highlights** first and shows the counts
+behind each suggestion. A motif needs at least 12 stars, at least 80% positive
+image votes, and four distinct reviewed source captions. Within equal scores,
+the existing rotation order is preserved. Suggestions do not add stars.
+
+A motif with at least 10 image votes, at least 90% vetoes, and four distinct
+captions is usually skipped in daily selection. An explicit star overrides
+that inference; a veto still wins a star/veto conflict. Curation leaves
+inferred exclusions available, labelled **Usually skipped**, so they can be
+reconsidered. If every existing stand-in is unsuitable, the existing fallback
+remains rather than emptying a cell or borrowing tomorrow's picture. This is
+an evidence-based motif suggestion, not a visual assessment of an unseen scan.
+
+Pool membership, the shuffle, human decision files and already-published days
+are not rewritten by learning. The rules are refreshed from the real decisions
+on the next run. Run `python3 review_preferences.py` to inspect the evidence.
+
+Text flags request editorial cleanup as well as translation. See
+[CAPTION_STYLE.md](CAPTION_STYLE.md) for the place/subject format, sentence case,
+proper-name rules and 120-character limit. New or edited corrections receive
+a style check before the rewrite workflow can merge its PR; old corrections
+are not mass-reformatted. Mechanical checks establish formatting, not accuracy.

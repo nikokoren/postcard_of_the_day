@@ -81,6 +81,12 @@ def main():
     if args.task:
         print("{} flagged caption{} need a replacement written.\n".format(
             len(waiting), "" if len(waiting) == 1 else "s"))
+        print("Read CAPTION_STYLE.md before writing: a flag requests both "
+              "translation and editorial formatting, even for English text. "
+              "Use Place. Subject where appropriate, sentence case, "
+              "preserved proper names and a complete caption of at most "
+              "120 characters. Remove catalogue clutter and duplicate text; "
+              "do not invent facts. Explain the editorial decisions in note.\n")
     for flag in waiting:
         item = str(flag.get("id"))
         source = flag.get("source") or ""

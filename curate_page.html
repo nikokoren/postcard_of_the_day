@@ -170,7 +170,7 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
     el.innerHTML =
       '<button class="shot" type="button" aria-label="Star"></button>' +
       '<span class="meta"><span class="t"></span><span class="by"></span>' +
-      '<span class="foot"></span></span>' +
+      '<span class="foot"></span><span class="suggestion by"></span></span>' +
       '<span class="acts"><button type="button" class="star">Star</button>' +
       '<button type="button" class="veto">Veto</button></span>';
     if (it.thumb) {
@@ -187,6 +187,10 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
     el.querySelector(".foot").textContent =
       (it.score == null ? "unmeasured" : it.score + " detail")
       + (it.holding ? " · " + it.holding : "");
+    var suggestion = it.suggestion || {};
+    el.querySelector(".suggestion").textContent =
+      suggestion.action === "highlight" ? "Suggested highlight · " + suggestion.reason :
+      suggestion.action === "avoid" ? "Usually skipped · " + suggestion.reason : "";
     function mark(set, name, other, othername){
       // A star and a veto are opposite answers, so taking one clears the
       // other rather than leaving the card claiming both. The applier
@@ -251,10 +255,10 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
       + (L.nouns||"items") + " once it has "
       + D.star_min + " of them, and keeps its whole pool until then, so "
       + "none can collapse and the work pays off one at a time. "
-      + "Ordered by the " + (L.unit||"cell") + "'s own rotation rather "
-      + "than by how good the "
-      + "scans are, so what you are offered is what it will actually "
-      + "serve. Anything already starred or vetoed is left out. "
+      + "Suggested highlights come first, based on your earlier image "
+      + "votes, with counts explaining each suggestion. Other cards keep "
+      + "their rotation order. These are suggestions, not automatic stars; "
+      + "text flags are not image votes. Anything already starred or vetoed is left out. "
       + "Stars given here share a store with the dated review page, so "
       + "either page hands over both.");
 
