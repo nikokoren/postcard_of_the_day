@@ -1,34 +1,8 @@
 name: Rewrite Flagged Captions
 
-# The other half of a text flag.
-#
-# Flagging drops a bad translation so the archive's own words come back.
-# Where there was never a translation it changes nothing a reader sees --
-# the caption is already the archive's words, and they are the problem.
-# Either way the repair is a line somebody writes by hand, and until this
-# existed nothing asked for one: flagged_text.json was written and never
-# read, and eight captions sat in it for a fortnight.
-#
-# So: when a flag lands, work out what the translator got wrong and write
-# the replacement into corrections.json.
-#
-# Still a pull request, and merged by this job rather than by hand. The
-# glance it used to wait for was the only thing checking the work, so the
-# checks take its place: a rewrite that passes them is merged and the
-# branch deleted, one that does not is left open with the failure named.
-# Automatic where it is clean, a person where it is not.
-#
-# The checks are the ones that know about captions. daily.py --selftest
-# reads every correction against the pool -- that each matches the caption
-# it claims to fix, that it is what gets served, and that none points at a
-# card that has gone -- and translate.py --selftest is the guard rules a
-# rewrite is meant to satisfy. Both run without Pillow or a translator
-# installed, so this costs seconds.
-#
-# Inert until the repository has a Claude credential. Without one the job
-# says what is waiting and stops, so adding the secret later is the only
-# step needed to bring it to life.
-
+# Codex first, Claude fallback, one validated result and one PR path.
+# Writers run in separate jobs and return JSON rather than editing the repo.
+# Neither an invalid result nor a failed attempt can become a publication.
 on:
   push:
     branches: [main]
@@ -36,25 +10,34 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
-  pull-requests: write
-  issues: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: rewrite-captions
   cancel-in-progress: false
 
 jobs:
-  rewrite:
+  prepare:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    outputs:
+      pending: ${{ steps.inputs.outputs.pending }}
+      eligible: ${{ steps.inputs.outputs.eligible }}
+      schema: ${{ steps.inputs.outputs.schema }}
+      main_sha: ${{ steps.ref.outputs.sha }}
+      branch: ${{ steps.open.outputs.branch }}
+      number: ${{ steps.open.outputs.number }}
+      codex_ready: ${{ steps.gate.outputs.codex_ready }}
+      claude_ready: ${{ steps.gate.outputs.claude_ready }}
     steps:
       - uses: actions/checkout@v4
         with:
           # Enough to check out an open rewrite branch and diff it against
           # main, rather than only the one commit this run was started on.
+          ref: main
           fetch-depth: 0
 
       # Before counting anything, because what is waiting depends on which
@@ -138,130 +121,218 @@ jobs:
           fi
           echo "$flags_here flagged captions, the same as main."
 
-      - name: What is waiting
-        id: waiting
-        run: python3 pending_rewrites.py --brief >> "$GITHUB_OUTPUT"
-
-      - name: Say what it is
-        if: steps.waiting.outputs.pending != '0'
-        run: python3 pending_rewrites.py --task
-
-      # secrets cannot be read in an `if:`, so the gate goes through a step.
-      - name: Is there a credential to run with
+      - name: Preserve main corrections and unmerged caption work
+        run: python3 caption_rewriters.py sync-main
+      - name: Verify the rewrite branch changes only captions
+        run: git diff --exit-code origin/main -- . ':!corrections.json'
+      - name: Snapshot the common main revision
+        id: ref
+        run: echo "sha=$(git rev-parse origin/main)" >> "$GITHUB_OUTPUT"
+      - name: Check provider configuration (presence only)
         id: gate
         env:
-          HAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
-        run: echo "ready=$HAVE" >> "$GITHUB_OUTPUT"
-
-      - name: Nothing to run with
-        if: steps.waiting.outputs.pending != '0' && steps.gate.outputs.ready != 'true'
+          CODEX_READY: ${{ secrets.OPENAI_API_KEY != '' && vars.CAPTION_CODEX_ENABLED != 'false' }}
+          CLAUDE_READY: ${{ (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') && vars.CAPTION_CLAUDE_ENABLED != 'false' }}
         run: |
-          echo "::notice::${{ steps.waiting.outputs.pending }} caption(s) need a"\
-               "replacement, but this repository has no CLAUDE_CODE_OAUTH_TOKEN"\
-               "or ANTHROPIC_API_KEY secret, so there is nothing to write them."\
-               "Install the Claude GitHub App and add the secret; this workflow"\
-               "then runs on the next flag with no further change."
+          echo "codex_ready=$CODEX_READY" >> "$GITHUB_OUTPUT"
+          echo "claude_ready=$CLAUDE_READY" >> "$GITHUB_OUTPUT"
+      - name: Prepare identical caption inputs for both providers
+        id: inputs
+        run: python3 caption_rewriters.py prepare --directory "$RUNNER_TEMP/caption-inputs"
+      - name: Check the baseline before any provider call
+        if: steps.inputs.outputs.eligible != '0'
+        run: python3 caption_rewriters.py check
+      - uses: actions/upload-artifact@v4
+        if: steps.inputs.outputs.eligible != '0'
+        with:
+          name: caption-inputs
+          path: ${{ runner.temp }}/caption-inputs/
+          retention-days: 3
+          if-no-files-found: error
 
-      - name: Write the corrections
-        if: steps.waiting.outputs.pending != '0' && steps.gate.outputs.ready == 'true'
+  codex:
+    needs: prepare
+    if: needs.prepare.outputs.eligible != '0' && needs.prepare.outputs.codex_ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      accepted: ${{ steps.accept.outputs.accepted }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.main_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: caption-inputs
+          path: caption-inputs
+      - name: Restore the prepared correction baseline
+        run: cp caption-inputs/baseline.json corrections.json
+      - name: Ask Codex for structured captions
+        id: write
+        continue-on-error: true
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":read-only"
+          safety-strategy: drop-sudo
+          prompt-file: caption-inputs/prompt.md
+          output-schema-file: caption-inputs/schema.json
+          output-file: ${{ runner.temp }}/codex-captions.json
+          allow-bots: true
+          allow-bot-users: "github-actions[bot]"
+      - name: Accept Codex only after source, style and feed checks
+        id: accept
+        if: steps.write.outcome == 'success'
+        continue-on-error: true
+        run: |
+          git diff --exit-code -- . ':!corrections.json'
+          python3 caption_rewriters.py accept --directory caption-inputs --candidate "$RUNNER_TEMP/codex-captions.json"
+      - uses: actions/upload-artifact@v4
+        if: steps.accept.outputs.accepted == 'true'
+        with:
+          name: caption-candidate-codex
+          path: ${{ runner.temp }}/codex-captions.json
+          if-no-files-found: error
+          retention-days: 3
+
+  claude:
+    needs: [prepare, codex]
+    if: >-
+      always() && !cancelled() && needs.prepare.result == 'success' &&
+      needs.prepare.outputs.eligible != '0' && needs.prepare.outputs.claude_ready == 'true' &&
+      (needs.codex.result != 'success' || needs.codex.outputs.accepted != 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    outputs:
+      accepted: ${{ steps.accept.outputs.accepted }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.main_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: caption-inputs
+          path: caption-inputs
+      - name: Restore the prepared correction baseline
+        run: cp caption-inputs/baseline.json corrections.json
+      - name: Ask Claude for structured captions
+        id: write
+        continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          # The action refuses a run started by a bot, to stop Claude
-          # looping on its own commits. apply-decisions.yml is the only
-          # thing that starts this one, and it is a bot, so without this
-          # the chain ends here -- which is exactly where it ended:
-          # "Workflow initiated by non-human actor: github-actions".
-          # Named rather than "*", so the one caller that may start this
-          # is the one we built, and a rewrite cannot start a rewrite.
+          claude_code_oauth_token: ${{ secrets.ANTHROPIC_API_KEY == '' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           allowed_bots: "github-actions"
-          # Without these the run has no hands. A plain-text prompt gets
-          # no shell and no file access until they are granted, and the
-          # first attempt proved what that looks like: three turns, two
-          # permission denials, and a green tick for having done nothing.
-          # A backlog is the normal case after a review pass, not the
-          # exception: one pass flagged 65 captions. Thirty turns was
-          # sized for the trickle, and a run that stops early leaves the
-          # rest pending -- recoverable, but it reports a count it did
-          # not finish.
-          claude_args: |
-            --max-turns 120
-            --allowedTools Read,Edit,Write,Bash,Glob,Grep
-          prompt: |
-            Run `python3 pending_rewrites.py` in the repository root. It
-            lists flagged captions that have no replacement written yet.
-
-            For each one, work out what the translator actually got wrong,
-            then write the caption that should have been there into
-            corrections.json, keyed by the item's id:
-
-              "<id>": {
-                "was":   "<the caption pool.json currently holds, exactly>",
-                "title": "<your replacement, in English>",
-                "note":  "<what was wrong, for whoever reads this next>"
-              }
-
-            Rules that matter here:
-
-            - "was" must match pool.json's caption for that id character
-              for character. daily.py drops a correction whose "was" has
-              drifted, and the selftest fails on it, so a careless copy is
-              worse than no correction.
-            - Keep proper names as names. A place, a building, a person or
-              a restaurant is not vocabulary -- this whole mechanism exists
-              because a translator rendered Antietam as "Antimony" and
-              Nafplio as "Napple".
-            - Read CAPTION_STYLE.md. A flag requests editorial formatting
-              as well as translation, even when the caption is already
-              English. Lead with the place, subject or event that identifies
-              the card; use Place. Subject only where it reads naturally.
-              Use sentence case and a concise complete caption of 60-90
-              characters (120 maximum). Preserve proper names and meaning;
-              remove catalogue numbers, series boilerplate, duplicated
-              bilingual text and redundant imprint details. Do not invent
-              facts or truncate a sentence to make it fit. Explain the
-              formatting decisions as well as translation faults in note.
-            - Where a caption was never translated, the archive's own words
-              are the source. Translate the meaning faithfully, then edit
-              it into the display style; leave uncertain items pending
-              rather than inventing an identification.
-            - Say in "note" what the fault was, specifically. "Mistranslated"
-              helps nobody; "debouquemens is an 18th-century naval term for
-              the channels out of the Antilles, half-copied into deboutmen"
-              is the kind of thing that stops it happening again.
-
-            - End corrections.json with a newline. Without one every
-              later diff of the file opens with "\ No newline at end of
-              file" and the last entry reads as changed when it is not.
-
-            Then run `python3 daily.py --selftest` and make sure it passes.
-            It checks that every correction still matches the caption it
-            corrects and actually reaches the panel.
-
-            Change corrections.json and nothing else. Do not commit, do not
-            push, and do not open a pull request -- the workflow does that
-            with whatever you leave in the working tree.
-
-      - name: Check new captions fit the panel
-        if: steps.waiting.outputs.pending != '0' && steps.gate.outputs.ready == 'true'
+          prompt: Read caption-inputs/prompt.md and return only the requested structured JSON. Do not edit files or run shell commands.
+          claude_args: >-
+            --max-turns 120 --allowedTools "Read(./caption-inputs/prompt.md)"
+            --json-schema '${{ needs.prepare.outputs.schema }}'
+      - name: Accept Claude only after source, style and feed checks
+        id: accept
+        if: steps.write.outcome == 'success'
+        continue-on-error: true
+        env:
+          RESULT: ${{ steps.write.outputs.structured_output }}
         run: |
-          git show HEAD:corrections.json > "$RUNNER_TEMP/caption-before-rewrite.json"
-          python3 caption_style.py --base "$RUNNER_TEMP/caption-before-rewrite.json"
+          git diff --exit-code -- . ':!corrections.json'
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          (Path(os.environ['RUNNER_TEMP']) / 'claude-captions.json').write_text(os.environ['RESULT'])
+          PYTHON
+          python3 caption_rewriters.py accept --directory caption-inputs --candidate "$RUNNER_TEMP/claude-captions.json"
+      - uses: actions/upload-artifact@v4
+        if: steps.accept.outputs.accepted == 'true'
+        with:
+          name: caption-candidate-claude
+          path: ${{ runner.temp }}/claude-captions.json
+          if-no-files-found: error
+          retention-days: 3
 
-      # Deliberately not Claude's job. Opening the pull request is
-      # mechanical, and leaving it to the prompt means it depends on which
-      # tools the run happened to be granted; here it either works or
-      # fails loudly. It also bounds the blast radius: whatever else the
-      # run touched on disk, only corrections.json can reach the branch.
-      - name: Open a pull request with what changed
-        id: pr
-        if: steps.waiting.outputs.pending != '0' && steps.gate.outputs.ready == 'true'
+  publish:
+    needs: [prepare, codex, claude]
+    if: always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.eligible != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Select the first validated provider
+        id: choose
+        env:
+          CODEX_RESULT: ${{ needs.codex.result }}
+          CODEX_ACCEPTED: ${{ needs.codex.outputs.accepted }}
+          CLAUDE_RESULT: ${{ needs.claude.result }}
+          CLAUDE_ACCEPTED: ${{ needs.claude.outputs.accepted }}
+          CODEX_READY: ${{ needs.prepare.outputs.codex_ready }}
+          CLAUDE_READY: ${{ needs.prepare.outputs.claude_ready }}
+        run: python3 caption_rewriters.py select
+      - uses: actions/download-artifact@v4
+        if: steps.choose.outputs.provider != ''
+        with:
+          name: caption-inputs
+          path: ${{ runner.temp }}/caption-inputs
+      - uses: actions/download-artifact@v4
+        if: steps.choose.outputs.provider != ''
+        with:
+          name: caption-candidate-${{ steps.choose.outputs.provider }}
+          path: ${{ runner.temp }}/caption-result
+      - name: Reuse the still-open rewrite PR if present
+        id: base
+        if: steps.choose.outputs.provider != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          PENDING: ${{ steps.waiting.outputs.pending }}
-          OPEN_BRANCH: ${{ steps.open.outputs.branch }}
-          OPEN_NUMBER: ${{ steps.open.outputs.number }}
+          BRANCH: ${{ needs.prepare.outputs.branch }}
+          NUMBER: ${{ needs.prepare.outputs.number }}
+        run: |
+          set -euo pipefail
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          if [ -n "$NUMBER" ] && [ "$(gh api "repos/${GITHUB_REPOSITORY}/pulls/$NUMBER" --jq .state)" = 'open' ]; then
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" FETCH_HEAD
+            git merge --no-edit -X ours origin/main
+          else
+            BRANCH=""
+            NUMBER=""
+          fi
+          git diff --exit-code origin/main -- . ':!corrections.json'
+          python3 caption_rewriters.py sync-main
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+      - name: Revalidate against current main and preserve newer decisions
+        id: accept
+        if: steps.choose.outputs.provider != ''
+        env:
+          PROVIDER: ${{ steps.choose.outputs.provider }}
+        run: |
+          python3 caption_rewriters.py accept --directory "$RUNNER_TEMP/caption-inputs" --candidate "$RUNNER_TEMP/caption-result/$PROVIDER-captions.json" --allow-completed
+          echo "Writer: $PROVIDER; source, style and feed validation completed" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a pull request with what changed
+        id: pr
+        if: steps.accept.outputs.accepted == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PENDING: ${{ steps.accept.outputs.added }}
+          WRITER: ${{ steps.choose.outputs.provider }}
+          OPEN_BRANCH: ${{ steps.base.outputs.branch }}
+          OPEN_NUMBER: ${{ steps.base.outputs.number }}
         run: |
           set -euo pipefail
           stray="$(git status --porcelain -- . ':!corrections.json')"
@@ -294,15 +365,10 @@ jobs:
           written="$(jq -n --slurpfile now corrections.json \
                           --slurpfile base "$RUNNER_TEMP/base.json" \
                        '(($now[0] | keys) - ($base[0] | keys)) | length')"
-          # Push with a credential of our own. actions/checkout stores one,
-          # but the Claude action revokes its app token as its last step and
-          # that leaves the stored credential dead -- the first attempt got
-          # "Password authentication is not supported" after committing
-          # perfectly good work. Inline, so nothing is persisted in config.
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-                   "HEAD:refs/heads/$branch"
+          # This fresh publisher job retains its own checkout credentials.
+          git push origin "HEAD:refs/heads/$branch"
           {
-            echo "Replacements for the captions flagged as wrong."
+            echo "Replacements for the captions flagged as wrong. Writer: $WRITER."
             echo
             echo '```diff'
             git diff origin/main...HEAD -- corrections.json
@@ -352,13 +418,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           # Checked as the pull request would land it, not as the working
           # tree this run happens to be standing in. -X ours keeps the
           # branch's corrections where main has touched the same file.
           git fetch origin main --quiet
           if ! git merge --no-edit -X ours origin/main; then
             echo "::warning::#$NUMBER does not merge cleanly with main; leaving it open"
+            exit 0
+          fi
+          if ! python3 caption_rewriters.py sync-main; then
+            echo "::warning::main and the rewrite PR contain conflicting captions; leaving the PR open"
             exit 0
           fi
           git show origin/main:corrections.json > "$RUNNER_TEMP/caption-base.json"
@@ -399,5 +469,10 @@ jobs:
             exit 0
           fi
           echo "checks pass; merging #$NUMBER"
-          gh pr merge "$NUMBER" --squash --delete-branch &&
+          if ! git diff --quiet -- corrections.json; then
+            git add corrections.json
+            git commit -m "Preserve current main corrections before merging"
+          fi
+          git push origin "HEAD:refs/heads/$(git branch --show-current)"
+          gh pr merge "$NUMBER" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)" &&
             gh workflow run refresh-review-pages.yml --ref main

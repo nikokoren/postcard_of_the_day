@@ -850,3 +850,48 @@ with Pages write permission, so the generated site is actually published.
 A refresh failure stops publication rather than reporting success with stale
 HTML. If main changes while the refresh is building, it regenerates against
 those new inputs before retrying the push.
+
+
+## Codex and Claude caption writers
+
+Rewrite Flagged Captions tries **Codex first**, then **Claude** when Codex is
+not configured, fails, makes no progress, or returns invalid corrections.
+They run in separate jobs, receive the same source snapshot and caption
+style guide, and return structured JSON rather than editing repository files.
+Only the first validated result reaches the shared PR publication path.
+
+Configure each repository under **Settings → Secrets and variables → Actions**:
+
+| Secret | Use |
+| --- | --- |
+| `OPENAI_API_KEY` | Codex through the official OpenAI GitHub Action; needs separately billed API access, not ChatGPT subscription credit |
+| `ANTHROPIC_API_KEY` | Optional Claude fallback using Anthropic API access; does not require Claude Pro |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Optional alternative for an eligible paid Claude Code subscription; free Claude chat does not provide this access |
+
+An Anthropic API key takes precedence over an old OAuth token. Both writers
+are enabled when their credentials are configured. To temporarily disable
+one, set the Actions variable `CAPTION_CODEX_ENABLED` or
+`CAPTION_CLAUDE_ENABLED` to `false`. While a Claude subscription is inactive,
+disable that fallback or supply a funded Anthropic API key. Store key values
+in Actions secrets, never in the repository or a review comment.
+
+After merging the workflow changes and configuring credentials, run
+**Actions → Rewrite Flagged Captions → Run workflow** to process the current
+backlog. Future text flags use the existing automatic dispatch. Changing a
+secret alone does not start a run. With no configured provider, the workflow
+leaves the queue pending and reports the missing setup. If configured providers
+both fail, the workflow fails without publishing unvalidated captions.
+
+The shared validator rejects unrelated ids, duplicates, changed source text,
+bad caption formatting, edits to existing corrections and empty output. Feed
+self-tests run before a result is accepted. Publication revalidates against
+current main and preserves captions completed by a newer review/PR. The
+existing single-PR reuse, auto-merge checks and review-page refresh remain.
+A valid partial batch can be published; the summary reports its actual count
+and how many flags remain pending. A provider returning nothing valid triggers
+fallback. There is no parallel race or second charge just because another
+provider is configured; fallback is invoked only when needed.
+
+`python3 -m unittest test_caption_rewriters` tests routing, snapshot guards,
+validation, rollback and preservation of newer corrections without making
+model calls. Live provider authentication/billing is separate from those tests.
