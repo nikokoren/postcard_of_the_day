@@ -72,10 +72,10 @@ class ReviewCommentTest(unittest.TestCase):
 
 
 class PushReportingTest(unittest.TestCase):
-    def run_push(self, succeeds):
+    def run_push(self, succeeds, concurrent=False):
+        import json
         import os
         from pathlib import Path
-        import shutil
         import subprocess
         import tempfile
         import textwrap
@@ -84,35 +84,81 @@ class PushReportingTest(unittest.TestCase):
         script = textwrap.dedent(chunk.split('        run: |\n', 1)[1])
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); work = root / 'work'; work.mkdir(); binaries = root / 'bin'; binaries.mkdir()
-            git = shutil.which('git')
-            subprocess.run([git, 'init', '-q', '--initial-branch=main'], cwd=work, check=True)
-            subprocess.run([git, 'config', 'user.name', 'Test'], cwd=work, check=True)
-            subprocess.run([git, 'config', 'user.email', 'test@example.invalid'], cwd=work, check=True)
-            (work / 'curation.json').write_text('{}')
-            subprocess.run([git, 'add', '.'], cwd=work, check=True)
-            subprocess.run([git, 'commit', '-qm', 'Initial'], cwd=work, check=True)
-            (work / 'curation.json').write_text('{"starred":["new"]}')
+            remote = root / 'remote.git'; runtime = root / 'runtime'; runtime.mkdir()
+            def git(*args, cwd=work):
+                return subprocess.run(['git', *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+            git('init', '--bare', '--initial-branch=main', str(remote), cwd=root)
+            git('init', '-q', '--initial-branch=main')
+            git('config', 'user.name', 'Test'); git('config', 'user.email', 'test@example.invalid')
+            git('remote', 'add', 'origin', str(remote))
+            (work / 'curation.json').write_text('{"starred":[]}')
+            (work / 'corrections.json').write_text('{"caption":"original"}')
+            (work / 'apply_decisions.py').write_text('''
+import json, pathlib, sys
+p=pathlib.Path('curation.json'); votes=json.loads(p.read_text()); block=json.load(sys.stdin)
+votes['starred']=sorted(set(votes['starred']) | set(block['starred']))
+p.write_text(json.dumps(votes)); print('one new star')
+''')
+            (work / 'daily.py').write_text('''
+import json, pathlib, sys
+expected={'votes':json.loads(pathlib.Path('curation.json').read_text()),
+          'captions':json.loads(pathlib.Path('corrections.json').read_text())}
+p=pathlib.Path('today.json')
+if '--selftest' in sys.argv: assert json.loads(p.read_text()) == expected
+else: p.write_text(json.dumps(expected))
+''')
+            (work / 'rebuild_reviews.py').write_text("from pathlib import Path\nPath('review.json').write_text(Path('today.json').read_text())\n")
+            for command in [['python3', 'daily.py'], ['python3', 'rebuild_reviews.py']]:
+                subprocess.run(command, cwd=work, check=True)
+            git('add', '.'); git('commit', '-qm', 'Initial'); git('push', '-u', 'origin', 'main')
+            # Prepare the review exactly as the preceding workflow steps do.
+            (runtime / 'review-comment.txt').write_text('{"starred":["new"]}')
+            with open(runtime / 'review-comment.txt') as body:
+                subprocess.run(['python3', 'apply_decisions.py'], cwd=work, stdin=body,
+                               stdout=subprocess.DEVNULL, check=True)
             (work / 'summary.txt').write_text('one new star')
-            (binaries / 'git').write_text('#!/bin/sh\ncase "$1" in\n push) exit ' + ('0' if succeeds else '1') + ';;\n pull) exit 0;;\n *) exec ' + git + ' "$@";;\nesac\n')
-            (binaries / 'git').chmod(0o755)
+            for command in [['python3', 'daily.py'], ['python3', 'rebuild_reviews.py']]:
+                subprocess.run(command, cwd=work, check=True)
+            if concurrent:
+                other = root / 'other'; git('clone', str(remote), str(other), cwd=root)
+                git('config', 'user.name', 'Test', cwd=other); git('config', 'user.email', 'test@example.invalid', cwd=other)
+                (other / 'corrections.json').write_text('{"caption":"new human correction"}')
+                (other / 'review.json').write_text('{"concurrent":"page refresh"}')
+                git('add', '.', cwd=other)
+                git('commit', '-qm', 'Concurrent correction and page refresh', cwd=other)
+                git('push', 'origin', 'main', cwd=other)
+            if not succeeds:
+                hook = remote / 'hooks/pre-receive'; hook.write_text('#!/bin/sh\nexit 1\n'); hook.chmod(0o755)
             (binaries / 'sleep').write_text('#!/bin/sh\nexit 0\n'); (binaries / 'sleep').chmod(0o755)
             output = root / 'outputs'
             result = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', script], cwd=work,
-                                    env=dict(os.environ, PATH=str(binaries)+os.pathsep+os.environ['PATH'], GITHUB_OUTPUT=str(output)),
+                                    env=dict(os.environ, PATH=str(binaries)+os.pathsep+os.environ['PATH'],
+                                             GITHUB_OUTPUT=str(output), RUNNER_TEMP=str(runtime)),
                                     capture_output=True, text=True)
-            return result.returncode, output.read_text() if output.exists() else '', (work/'reply.md').read_text() if (work/'reply.md').exists() else ''
+            self.push_log = result.stdout + result.stderr
+            published = json.loads(git('show', 'main:today.json', cwd=remote))
+            return result.returncode, output.read_text() if output.exists() else '', (work/'reply.md').read_text() if (work/'reply.md').exists() else '', published
 
     def test_exhausted_push_retries_cannot_claim_saved_decisions(self):
-        status, outputs, reply = self.run_push(False)
+        status, outputs, reply, published = self.run_push(False)
         self.assertNotEqual(status, 0)
         self.assertNotIn('saved=true', outputs)
         self.assertNotIn('Applied:', reply)
+        self.assertEqual(published['votes']['starred'], [])
 
     def test_successful_push_reports_saved_decisions(self):
-        status, outputs, reply = self.run_push(True)
-        self.assertEqual(status, 0)
+        status, outputs, reply, published = self.run_push(True)
+        self.assertEqual(status, 0, self.push_log)
         self.assertIn('saved=true', outputs)
         self.assertIn('Applied:', reply)
+        self.assertEqual(published['votes']['starred'], ['new'])
+
+    def test_concurrent_caption_and_page_updates_are_preserved_and_feed_is_rebuilt(self):
+        status, outputs, reply, published = self.run_push(True, concurrent=True)
+        self.assertEqual(status, 0, self.push_log)
+        self.assertIn('saved=true', outputs)
+        self.assertEqual(published['votes']['starred'], ['new'])
+        self.assertEqual(published['captions']['caption'], 'new human correction')
 
 
 if __name__ == '__main__':
