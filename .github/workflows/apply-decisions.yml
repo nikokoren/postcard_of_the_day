@@ -111,20 +111,34 @@ jobs:
           set -euo pipefail
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
-          git add -A ':!summary.txt' ':!problem.txt' ':!reply.md' ':!selftest.txt'
-          if git diff --staged --quiet; then
-            echo "Nothing changed; these decisions are already saved." > reply.md
-            echo "saved=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git commit -m "Apply review decisions: $(cat summary.txt)"
           pushed=false
           for attempt in 1 2 3; do
+            if [ "$attempt" != "1" ]; then
+              # This is a disposable Actions checkout. The original owner
+              # comment is kept in RUNNER_TEMP, outside the working tree.
+              # Rebuild against newer votes/captions instead of rebasing
+              # independently generated one-line JSON and HTML files.
+              git fetch origin main
+              git reset --hard origin/main
+              python3 apply_decisions.py < "$RUNNER_TEMP/review-comment.txt" > summary.txt 2> problem.txt
+              python3 daily.py
+              python3 daily.py --selftest > selftest.txt 2>&1 || {
+                cat selftest.txt
+                exit 1
+              }
+              python3 rebuild_reviews.py
+            fi
+            git add -A ':!summary.txt' ':!problem.txt' ':!reply.md' ':!selftest.txt'
+            if git diff --staged --quiet; then
+              echo "Nothing changed; these decisions are already saved." > reply.md
+              echo "saved=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit -m "Apply review decisions: $(cat summary.txt)"
             if git push origin HEAD:main; then
               pushed=true
               break
             fi
-            git pull --rebase origin main || exit 1
             sleep $((attempt * 5))
           done
           if [ "$pushed" != "true" ]; then
