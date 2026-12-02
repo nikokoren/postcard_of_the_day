@@ -11,6 +11,12 @@ name: Apply Review Decisions
 # anything it does not fully understand, but the first gate is who is
 # speaking.
 on:
+  workflow_dispatch:
+    inputs:
+      comment_id:
+        description: Numeric ID of an existing owner-authored review comment to replay
+        type: string
+        required: true
   issue_comment:
     types: [created]
 
@@ -37,25 +43,33 @@ jobs:
     # pasted there afterwards was skipped -- no run, no log, no reply.
     # Who is speaking is the gate that matters.
     if: >-
-      contains(github.event.comment.body, '```queue') &&
-      github.event.comment.user.login == github.repository_owner
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+      (github.event_name == 'issue_comment' &&
+       github.event.comment.user.login == github.repository_owner &&
+       (contains(github.event.comment.body, '```queue') || contains(github.event.comment.body, '"queue"')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 20
 
       - name: Install the image libraries
         run: pip install --quiet pillow numpy
 
+      - name: Load the owner-authored review comment
+        id: comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: python3 review_comment.py
+
       - name: Fold the decisions in
         id: apply
-        env:
-          BODY: ${{ github.event.comment.body }}
         run: |
           set -o pipefail
-          printf '%s' "$BODY" | python3 apply_decisions.py \
+          cat "$RUNNER_TEMP/review-comment.txt" | python3 apply_decisions.py \
             > summary.txt 2> problem.txt || {
               {
                 echo "I could not apply that block."
@@ -74,6 +88,7 @@ jobs:
         run: python3 daily.py
 
       - name: Check it still holds together
+        id: validation
         if: steps.apply.outputs.ok == 'true'
         # Not piped into tee: the step shell is bash -e without pipefail,
         # so a pipe would report tee's exit status and a failing selftest
@@ -90,6 +105,7 @@ jobs:
         run: python3 rebuild_reviews.py
 
       - name: Push
+        id: push
         if: steps.apply.outputs.ok == 'true'
         run: |
           set -euo pipefail
@@ -97,15 +113,25 @@ jobs:
           git config user.email "action@github.com"
           git add -A ':!summary.txt' ':!problem.txt' ':!reply.md' ':!selftest.txt'
           if git diff --staged --quiet; then
-            echo "Nothing changed." > reply.md
+            echo "Nothing changed; these decisions are already saved." > reply.md
+            echo "saved=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git commit -m "Apply review decisions: $(cat summary.txt)"
+          pushed=false
           for attempt in 1 2 3; do
-            git push && break
-            git pull --rebase origin "$GITHUB_REF_NAME" || exit 1
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            git pull --rebase origin main || exit 1
             sleep $((attempt * 5))
           done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::All push attempts failed; decisions have not been saved to GitHub."
+            exit 1
+          fi
+          echo "saved=true" >> "$GITHUB_OUTPUT"
           {
             echo "Applied: $(cat summary.txt)"
             echo
@@ -143,7 +169,7 @@ jobs:
             exit 0
           fi
           echo "$waiting caption(s) waiting; starting the rewrite workflow."
-          if gh workflow run rewrite-captions.yml --ref "$GITHUB_REF_NAME"; then
+          if gh workflow run rewrite-captions.yml --ref main; then
             echo "" >> reply.md
             echo "$waiting flagged caption(s) are being rewritten; a pull" >> reply.md
             echo "request with the replacements follows." >> reply.md
@@ -160,27 +186,34 @@ jobs:
       # folded in, rebuilt, then refused by the selftest goes back to its
       # author as nothing at all. Six reviews went that way.
       - name: Say what happened
-        if: always()
+        if: always() && steps.comment.outputs.issue != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ job.status }}
+          SAVED: ${{ steps.push.outputs.saved }}
+          ISSUE: ${{ steps.comment.outputs.issue }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
           if [ ! -s reply.md ]; then
             {
-              echo "That block was read and the decisions were applied, but"
-              echo "the run did not finish, so **nothing was saved**."
+              if [ "$SAVED" = "true" ]; then
+                echo "Your decisions were saved, but a later step failed."
+              else
+                echo "Your review was read, but the run stopped before saving to GitHub."
+              fi
               echo
-              echo "The checks that run before anything is pushed did not pass:"
+              if [ -s selftest.txt ] && grep -q 'FAIL' selftest.txt; then
+                echo "Feed validation reported:"
+                echo '```'
+                sed -n 's/^.*FAIL/FAIL/p' selftest.txt | head -20
+                echo '```'
+              else
+                echo "See the run log for the failing rebuild or push step."
+              fi
               echo
-              echo '```'
-              sed -n 's/^.*FAIL/FAIL/p' selftest.txt 2>/dev/null | head -20 \
-                || echo "see the run log"
-              echo '```'
-              echo
-              echo "Nothing is lost -- paste the same block again once that is"
-              echo "fixed. [The run]($RUN)"
+              echo "Your original review comment is still available. Once the fault is fixed,"
+              echo "it can be replayed through Apply Review Decisions using its comment_id;"
+              echo "you do not need to paste the block again. [The run]($RUN)"
             } > reply.md
           fi
-          gh issue comment "${{ github.event.issue.number }}" --body-file reply.md
+          gh issue comment "$ISSUE" --body-file reply.md

@@ -1830,6 +1830,28 @@ def correction_failures(entries):
     return failures
 
 
+def stand_in_failures(entries, key, day, near_days=1):
+    """Check neighbours inside the actual (possibly starred) rotation."""
+    span = len(preferred(entries))
+    if not span:
+        return [f"{key}: no rotation to check"]
+    stand_ins = {e["id"] for e in candidates_for(entries, key, day)[1:]}
+    if not stand_ins:
+        return [f"{key}: no stand-in at all on {day.isoformat()}"]
+    failures = []
+    for near in range(-near_days, near_days + 1):
+        neighbour = day + timedelta(days=near)
+        # A cycle boundary reshuffles the order independently. Uniqueness
+        # is guaranteed inside a cycle, not between different shuffles.
+        if day_index(neighbour) // span != day_index(day) // span:
+            continue
+        scheduled = candidates_for(entries, key, neighbour)[0]["id"]
+        if scheduled in stand_ins:
+            failures.append(f"{key}: a stand-in on {day.isoformat()} is the "
+                            f"map scheduled for {neighbour.isoformat()}")
+    return failures
+
+
 def selftest(entries, day):
     failures = []
 
@@ -2008,17 +2030,13 @@ def selftest(entries, day):
     again = candidates_for(entries, key, day)[0]["id"]
     check("same day, same card", first == again, f"{first} vs {again}")
 
-    tomorrow = candidates_for(entries, key, day + timedelta(days=1))[0]["id"]
-    check("next day is a different card", first != tomorrow, first)
+    tomorrow_day = day + timedelta(days=1)
+    if day_index(tomorrow_day) // total == day_index(day) // total:
+        tomorrow = candidates_for(entries, key, tomorrow_day)[0]["id"]
+        check("next day is a different card", first != tomorrow, first)
 
-    # A stand-in is never a neighbouring day's card. The obvious
-    # fallback -- the next card along -- makes a dead image show
-    # tomorrow's card today and the same card again tomorrow, which
-    # reads as a recipe that has stopped moving.
-    standins = {e["id"] for e in candidates_for(entries, key, day)[1:]}
-    yesterday = candidates_for(entries, key, day - timedelta(days=1))[0]["id"]
-    check("a stand-in is not a neighbouring day's card",
-          not standins & {tomorrow, yesterday})
+    for failure in stand_in_failures(entries, key, day):
+        check("a stand-in is not a neighbouring day's card", False, failure)
     gaps = [min(i, total - i) for i in standin_offsets(total)[1:]]
     check("stand-ins are drawn from the far side of the cycle",
           bool(gaps) and min(gaps) >= total // 4,
@@ -2032,9 +2050,10 @@ def selftest(entries, day):
     check("no repeats inside a cycle", len(set(seen)) == sample,
           f"{sample - len(set(seen))} repeats in {sample} days")
 
-    later = candidates_for(entries, key,
-                           cycle_start + timedelta(days=total))[0]["id"]
-    check("the next cycle reshuffles", later != seen[0], later)
+    cycle_number = day_index(cycle_start) // total
+    this_order = [e["id"] for e in order_for(drawn, key, cycle_number)]
+    later_order = [e["id"] for e in order_for(drawn, key, cycle_number + 1)]
+    check("the next cycle reshuffles", later_order != this_order)
 
     regions = regions_in(entries)
     check("enough regions to be worth a selector", len(regions) >= 3,

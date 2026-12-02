@@ -58,13 +58,15 @@ def fail(why):
 def main():
     body = sys.stdin.read()
     found = BLOCK.search(body)
-    if not found:
-        return fail("no ```queue block in the comment")
+    if not found and not body.lstrip().startswith(("{", "[")):
+        return fail("no ```queue block or exported JSON object in the comment")
     try:
-        block = json.loads(found.group(1))
+        block = json.loads(found.group(1) if found else body.strip())
     except ValueError as e:
         return fail("the queue block is not valid JSON: {}".format(e))
 
+    if not isinstance(block, dict):
+        return fail("the queue block must be a JSON object")
     if block.get("queue") != KIND:
         return fail("that block is for {!r}, this repo is {!r}"
                     .format(block.get("queue"), KIND))
