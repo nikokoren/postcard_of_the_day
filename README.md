@@ -863,3 +863,74 @@ stays in `corrections.json`, and `pending_rewrites.py --task` lists it again
 with the changed source. A reviewer must re-evaluate it before updating `was`.
 The refresh run reports the pending queue in its summary. Applicable corrections
 that fail to reach the feed still fail validation.
+
+## Subscription caption writers
+
+Rewrite Flagged Captions tries Codex with a ChatGPT subscription first, then
+Claude Code with subscription OAuth if Codex is unavailable, fails or returns
+invalid captions. This workflow does not use either provider's API keys.
+Subscription usage limits still apply. The offline machine translator used by
+pool refreshes remains separate and needs no account.
+
+Both writers receive the same source snapshot and CAPTION_STYLE.md. They return
+structured corrections, and a shared validator checks IDs, exact source text,
+caption formatting and the feed before opening/updating the existing rewrite
+PR. Only one validated writer is published. Valid partial batches report the
+actual number accepted and remaining. Missing credentials leave the queue
+pending; failed configured writers fail the run without publishing bad output.
+The existing merge checks and review-page refresh continue to run.
+
+### One-time authentication
+
+On your own computer, install the pinned CLI and sign in with ChatGPT:
+
+```sh
+npm install --global @openai/codex@0.173.0
+codex login
+```
+
+Choose the ChatGPT account with Codex access. If browser login is impractical,
+`codex login --device-auth` is the headless alternative. Verify a real request:
+
+```sh
+codex exec --ephemeral --sandbox read-only --skip-git-repo-check 'Reply only: subscription-auth-ok'
+```
+
+Use the authenticated CLI's `~/.codex/auth.json` as the **CODEX_AUTH_JSON** Actions
+secret in each repository, using GitHub CLI from your computer:
+
+```sh
+gh secret set CODEX_AUTH_JSON --repo nikokoren/map_of_the_day < "$HOME/.codex/auth.json"
+gh secret set CODEX_AUTH_JSON --repo nikokoren/postcard_of_the_day < "$HOME/.codex/auth.json"
+```
+
+Do not commit, print or paste the file into a chat, issue or PR. This grants the
+workflow access through that subscription. The runner rejects API-key auth
+files, disables shell/apps/plugins/web-search tools, and removes its credential
+file after use. Auth JSON is never uploaded as an artifact. Do not copy the
+managed cloud environment's authentication; use your own successful CLI login.
+
+For Claude fallback, retain the existing **CLAUDE_CODE_OAUTH_TOKEN** from an
+eligible active Claude subscription. A free Claude chat account does not supply
+Claude Code access. No ANTHROPIC_API_KEY is passed by this workflow.
+
+GitHub-hosted runners are disposable: restoring a login from a secret is not a
+persistent signed-in machine. Tokens can expire, be revoked or rotate during
+refresh; the workflow cannot write refreshed tokens back to Actions secrets.
+Sharing one login across repositories also means token refreshes can interfere.
+On an authentication failure, sign in again and replace CODEX_AUTH_JSON. A
+persistent self-hosted runner would be needed to retain refreshed credentials
+between runs. This hosted setup must pass a live run before it is treated as
+verified unattended subscription access.
+
+After merging and configuring the secret, manually run **Rewrite Flagged
+Captions** for the backlog. Future review flags use the existing automatic
+trigger. Secret changes alone do not trigger a run. Either writer can be disabled
+with `CAPTION_CODEX_ENABLED=false` or `CAPTION_CLAUDE_ENABLED=false` in Actions
+variables. No fallback switches to API billing.
+
+To verify authentication before processing captions, manually dispatch the
+workflow with **test_login** checked. On a PR branch this tests that branch's
+code and the repository secret, without merging or changing any captions.
+It requires an exact structured response from the model; login status alone
+is not treated as a successful test.
