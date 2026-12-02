@@ -68,12 +68,40 @@ def run(inputs, output):
         auth_path.unlink(missing_ok=True)
 
 
+def login_test():
+    """Verify a real structured model response without reading the caption queue."""
+    with tempfile.TemporaryDirectory(prefix="subscription-login-test-") as working:
+        folder = Path(working)
+        (folder / "prompt.md").write_text(
+            'Do not use tools. Return only {"status":"subscription-auth-ok"}.')
+        (folder / "schema.json").write_text(json.dumps({
+            "type": "object", "additionalProperties": False, "required": ["status"],
+            "properties": {"status": {"type": "string", "enum": ["subscription-auth-ok"]}}}))
+        output = folder / "response.json"
+        status = run(folder, output)
+        if status:
+            return status
+        if json.loads(output.read_text()) != {"status": "subscription-auth-ok"}:
+            raise ValueError("The login test did not return the required response")
+    message = "Codex ChatGPT subscription login test passed. No captions were changed."
+    print(message)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+            fh.write(message + "\n")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inputs", required=True)
-    parser.add_argument("--output", required=True)
+    parser.add_argument("--inputs")
+    parser.add_argument("--output")
+    parser.add_argument("--test-login", action="store_true")
     args = parser.parse_args()
     try:
+        if args.test_login:
+            return login_test()
+        if not args.inputs or not args.output:
+            parser.error("--inputs and --output are required unless --test-login is set")
         return run(args.inputs, args.output)
     except (ValueError, OSError, subprocess.TimeoutExpired):
         print("Subscription caption request could not run. Check the CLI login and runner setup. "

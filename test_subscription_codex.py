@@ -68,6 +68,19 @@ class SubscriptionTest(unittest.TestCase):
         with patch.dict(os.environ, CODEX_HOME='managed'):
             with self.assertRaises(ValueError): subscription.run(self.inputs, self.output)
 
+    def test_login_check_requires_a_real_exact_response(self):
+        def response(value):
+            def run(inputs, output):
+                output.write_text(json.dumps(value))
+                return 0
+            return run
+        with patch.object(subscription, 'run', side_effect=response({'status': 'subscription-auth-ok'})):
+            self.assertEqual(subscription.login_test(), 0)
+        with patch.object(subscription, 'run', side_effect=response({'status': 'Something else'})):
+            with self.assertRaises(ValueError): subscription.login_test()
+        with patch.object(subscription, 'run', return_value=1):
+            self.assertEqual(subscription.login_test(), 1)
+
     def test_api_and_missing_token_files_are_rejected(self):
         for auth in [{'OPENAI_API_KEY': 'paid-api-key'}, {**AUTH, 'auth_mode': 'api_key'},
                      {**AUTH, 'OPENAI_API_KEY': 'paid-api-key'}, {}, {'tokens': {}}, []]:

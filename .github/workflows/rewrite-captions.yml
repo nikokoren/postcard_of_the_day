@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths: ["flagged_text.json"]
   workflow_dispatch:
+    inputs:
+      test_login:
+        description: Test the Codex subscription login without rewriting or publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,7 +22,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  subscription-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.test_login == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global @openai/codex@0.173.0
+      - name: Verify a real subscription model response
+        env:
+          SUBSCRIPTION_AUTH: ${{ secrets.CODEX_AUTH_JSON }}
+        run: python3 subscription_codex.py --test-login
+      - name: Remove subscription credentials
+        if: always()
+        run: rm -f "$HOME/.codex/auth.json"
+
   prepare:
+    if: inputs.test_login != true
     permissions:
       contents: read
       pull-requests: read

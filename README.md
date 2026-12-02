@@ -928,3 +928,9 @@ Captions** for the backlog. Future review flags use the existing automatic
 trigger. Secret changes alone do not trigger a run. Either writer can be disabled
 with `CAPTION_CODEX_ENABLED=false` or `CAPTION_CLAUDE_ENABLED=false` in Actions
 variables. No fallback switches to API billing.
+
+To verify authentication before processing captions, manually dispatch the
+workflow with **test_login** checked. On a PR branch this tests that branch's
+code and the repository secret, without merging or changing any captions.
+It requires an exact structured response from the model; login status alone
+is not treated as a successful test.
