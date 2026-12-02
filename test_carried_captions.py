@@ -33,10 +33,16 @@ class CarriedCaptionsTest(unittest.TestCase):
         self.assertEqual(self.row, before)
         self.assertEqual(self.entry["te"], "Old translation")
 
-    def test_stale_or_missing_correction_leaves_the_row_alone(self):
-        for correction in [{}, {"one": {"was": "A different source", "title": "Wrong answer"}}]:
-            picks, _, _, _ = self.carried(correction)
-            self.assertEqual(picks["cell"], self.row)
+    def test_missing_correction_leaves_the_row_alone(self):
+        picks, _, _, _ = self.carried({})
+        self.assertEqual(picks["cell"], self.row)
+
+    def test_stale_correction_refreshes_caption_to_current_catalogue_text(self):
+        picks, count, _, _ = self.carried({
+            "one": {"was": "A different source", "title": "Wrong answer"}})
+        self.assertEqual(picks["cell"], [self.row[0], "Source caption", *self.row[2:]])
+        self.assertEqual(count, 1)
+        self.assertEqual(self.row[1], "Old translation")
 
     def test_card_no_longer_in_pool_keeps_its_published_caption(self):
         picks, count, _, _ = self.carried({}, entries=[])

@@ -190,7 +190,10 @@ jobs:
             --allowedTools Read,Edit,Write,Bash,Glob,Grep
           prompt: |
             Run `python3 pending_rewrites.py` in the repository root. It
-            lists flagged captions that have no replacement written yet.
+            lists unresolved flags and corrections whose catalogue text changed.
+            Skip items no longer in pool.json; keep their saved corrections.
+            For changed catalogue text, re-evaluate the existing correction
+            against the current source and update it only after that review.
 
             For each one, work out what the translator actually got wrong,
             then write the caption that should have been there into
@@ -206,7 +209,7 @@ jobs:
 
             - "was" must match pool.json's caption for that id character
               for character. daily.py drops a correction whose "was" has
-              drifted, and the selftest fails on it, so a careless copy is
+              drifted and queues it for review, so a careless copy is
               worse than no correction.
             - Keep proper names as names. A place, a building, a person or
               a restaurant is not vocabulary -- this whole mechanism exists

@@ -850,3 +850,16 @@ with Pages write permission, so the generated site is actually published.
 A refresh failure stops publication rather than reporting success with stale
 HTML. If main changes while the refresh is building, it regenerates against
 those new inputs before retrying the push.
+
+
+### Caption corrections across pool refreshes
+
+Corrections remain saved when a refreshed pool omits an item, including when
+quality or subject filters exclude it. They apply again if the item returns
+with the same source caption; a saved correction does not bypass those filters.
+A changed catalogue caption disables the old rewrite and machine translation
+until reviewed, so the feed uses the current catalogue text. The old correction
+stays in `corrections.json`, and `pending_rewrites.py --task` lists it again
+with the changed source. A reviewer must re-evaluate it before updating `was`.
+The refresh run reports the pending queue in its summary. Applicable corrections
+that fail to reach the feed still fail validation.
