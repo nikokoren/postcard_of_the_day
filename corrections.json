@@ -3933,5 +3933,10 @@
   "note": "Kept both names as supplied and used the idiomatic English phrase build a snowman.",
   "title": "Beatrix and Irene build a snowman",
   "was": "Beatrix en Irene maken een sneeuwpop"
+ },
+ "rijks:RP-F-00-7600": {
+  "note": "Put Amsterdam first, preserved the names Oudekerksplein and Oude Kerk, and used “and” to join the square and the church tower in a natural English headline.",
+  "title": "Amsterdam. Oudekerksplein and the tower of the Oude Kerk",
+  "was": "Oudekerksplein met de toren van de Oude Kerk te Amsterdam"
  }
 }
