@@ -947,3 +947,60 @@ comment, verifies its author is the repository owner, then unions the decisions
 into current main and reruns the publication checks. No new paste is required.
 Only the owner can request this replay. A successful push is required before
 reporting that the decisions were saved.
+
+### Direct review handover
+
+On either the dated queue or the curator page, **Hand over decisions** now
+submits directly to the repository's standing review issue. GitHub runs the
+existing validation, rebuild, save and caption-rewrite pipeline. **Export**
+keeps the previous copy/paste path available as a backup.
+
+Connect GitHub once in the browser:
+
+1. Create a fine-grained personal access token in GitHub Settings. Select
+   `nikokoren` as the resource owner and the two repositories
+   `map_of_the_day` and `postcard_of_the_day`.
+2. Grant repository permission **Issues: read and write**. The browser uses
+   this to submit your review and read its result from the issue.
+3. Click **Connect GitHub**, enter the token and connect. Only the repository
+   owner's account is accepted. Select **Remember on this device** if wanted.
+
+By default, the connection is kept in session storage for the current tab,
+including navigation between the queue and curator pages. Remembering uses
+local browser storage so it survives reopening the browser. Both sites share
+this connection on the GitHub Pages origin. Use a trusted browser/profile;
+page scripts on that origin can access its stored credentials. Disconnect
+removes the stored connection without removing review decisions. Expired or
+revoked tokens prompt reconnection.
+
+Submission sends the pending changes relative to the published page, keeping
+comments small. Distinct comments have separate workflow concurrency slots, so
+a newer handoff cannot cancel an older queued one. The dated queue also sends its reviewed date; the curator
+page does not advance it. The page records a submission marker before sending,
+prevents duplicate clicks, and checks for an existing comment after an
+unconfirmed response. **Retry submission** makes a deliberate retry after
+another marker lookup. Since review imports union decisions, even an
+exceptionally delayed duplicate comment cannot duplicate or erase votes.
+
+The status initially says **Submitted**, then changes to **Saved** only when
+a matching GitHub Actions receipt confirms persistence. Saved decisions with
+a later publishing failure are distinguished from an unsaved review. Local
+review choices are retained throughout; editing them updates the status so an
+earlier save is not presented as confirmation of newer changes. The issue/run
+link provides details and the existing comment replay remains available.
+
+Credentials are entered by the owner at runtime, never generated into HTML or
+put into an Actions secret for this feature. GitHub authentication cookies from
+another tab are not used. No extra hosted backend is needed. Catalogue JSON
+is escaped before embedding, and full-size links accept HTTP(S) URLs only.
+
+Validation commands:
+
+```sh
+node test_review_handover.cjs
+python3 -m unittest test_review_receipt test_review_recovery test_rebuild_reviews
+```
+
+With Playwright and Chromium available, run `node test_handover_browser.cjs .`
+for the queue and curator browser flows. These tests mock GitHub's API and
+never create real review comments or use real credentials.

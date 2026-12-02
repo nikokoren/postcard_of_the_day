@@ -23,7 +23,7 @@ class RebuildReviewsTest(unittest.TestCase):
         is_map = "def maps_for(" in (ROOT / "daily.py").read_text()
         with tempfile.TemporaryDirectory() as directory:
             tmp = Path(directory)
-            for pattern in ("*.py", "*.html", "words_en.txt.gz"):
+            for pattern in ("*.py", "*.html", "*.js", "words_en.txt.gz"):
                 for path in ROOT.glob(pattern):
                     shutil.copy(path, tmp / path.name)
             entries = []

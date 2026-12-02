@@ -30,10 +30,10 @@ to serve. It also takes the page from seven megabytes to a couple of
 hundred kilobytes, so it opens on a phone, and stops a multi-megabyte
 binary being committed to the repository every morning.
 
-Decisions leave by copy and paste rather than by any API: the page is
-served from a CDN with nothing to write to. It emits one block carrying
-the window it covers, so pasting a stale block can be refused instead of
-quietly reverting later work.
+Decisions can be submitted directly to the standing GitHub issue after an
+owner connects their browser. The submission code is embedded in both static
+pages; credentials are supplied by the owner and are never part of generated
+page data. Copy/export remains available as a backup.
 """
 import json
 import os
@@ -62,6 +62,18 @@ KIND = {
         sort_label="Least detail", near_label="Only the mushiest",
         unit="cell", units="cells", curate_title="Curate by Cell"),
 }
+
+
+def embedded_json(value):
+    """Keep catalogue text inside the JSON script, never executable HTML."""
+    return json.dumps(value, separators=(",", ":")).replace("<", "\\u003c").replace(
+        ">", "\\u003e").replace("&", "\\u0026")
+
+
+def render_shell(shell, payload):
+    with open(os.path.join(HERE, "review_handover.js")) as source:
+        handover = source.read()
+    return shell.replace("__HANDOVER_JS__", handover).replace("__DATA__", payload)
 
 
 def seen_before():
@@ -102,10 +114,11 @@ def draw_curate(curation, kind):
     except OSError:
         sys.stderr.write("no curate_page.html, skipping the by-cell page\n")
         return
-    payload = json.dumps(data, separators=(",", ":"))
+    data["reviewed_to"] = curation.get("reviewed_to") or ""
+    payload = embedded_json(data)
     out = os.path.join(OUT_DIR, "curate.html")
     with open(out, "w") as fh:
-        fh.write(shell.replace("__DATA__", payload))
+        fh.write(render_shell(shell, payload))
     sys.stderr.write("{} {} across {} {} -> {}, {}KB\n".format(
         len(data.get("items") or []), kind.get("nouns", "items"),
         len(data.get("cells") or []), kind.get("units", "cells"),
@@ -165,8 +178,9 @@ def main():
         "px": i.get("pixels") or None,
     } for i in items]
 
-    payload = json.dumps({
+    payload = embedded_json({
         "kind": review.get("kind"),
+        "reviewed_to": curation.get("reviewed_to") or "",
         "from": review.get("from"), "to": review.get("to"),
         "generated": review.get("generated"),
         "anyold": bool(previous),
@@ -177,14 +191,14 @@ def main():
         "star_min": review.get("star_min") or 0,
         "labels": kind,
         "items": slim,
-    }, separators=(",", ":"))
+    })
 
     with open(os.path.join(HERE, "review_page.html")) as fh:
         shell = fh.read()
 
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "index.html"), "w") as fh:
-        fh.write(shell.replace("__DATA__", payload))
+        fh.write(render_shell(shell, payload))
     with open(os.path.join(OUT_DIR, "seen.json"), "w") as fh:
         json.dump(sorted(i["id"] for i in items), fh)
     with open(os.path.join(OUT_DIR, ".nojekyll"), "w") as fh:

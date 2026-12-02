@@ -145,6 +145,9 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
     <span class="seg"><button id="bydate" aria-pressed="true">By date</button><button id="bythin" aria-pressed="false">Sort</button></span>
     <button id="near" aria-pressed="false">Narrow</button>
     <button id="hand">Hand over decisions</button>
+    <button id="github-connect">Connect GitHub</button>
+    <button id="export">Export</button>
+    <span class="status" id="handover-status" role="status" aria-live="polite"></span>
     <a class="other" href="curate.html">Curate by cell &rarr;</a>
     <span class="status" id="status"></span>
   </div>
@@ -153,11 +156,10 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
 <p class="note" id="note"></p>
 </div>
 <dialog id="dlg"><div class="dlg">
-  <h2>Paste this into the reminder issue</h2>
-  <p>Comment it on the open <code>review-queue</code> issue in the repo. A
-     workflow reads it, writes the decisions and rebuilds the feed. It carries
-     the window it covers, so pasting an old block is refused rather than
-     quietly undoing newer work.</p>
+  <h2>Export decisions</h2>
+  <p>This is a backup export. Hand over decisions submits directly when
+     GitHub is connected. You can also paste this block into the review issue;
+     it adds your decisions without discarding earlier reviews.</p>
   <textarea id="out" readonly></textarea>
   <div class="row">
     <button id="copy">Copy</button>
@@ -166,6 +168,9 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
   </div>
 </div></dialog>
 <script id="data" type="application/json">__DATA__</script>
+<script>
+__HANDOVER_JS__
+</script>
 <script>
 (function(){
   var D = JSON.parse(document.getElementById("data").textContent);
@@ -178,8 +183,8 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
   function pressed(id){ var el=document.getElementById(id);
     return !!el && el.getAttribute("aria-pressed")==="true"; }
 
-  // Decisions survive a reload of this page only. The block is the
-  // transport; a static host has nothing to write to.
+  // Decisions survive reloads and remain available while GitHub processes
+  // a direct handover. Export still provides the same block as a backup.
   // Keyed by queue alone, never by the window. It used to carry the
   // window start, and the daily job moves that every morning -- so a
   // review done on Tuesday was saved under a key Wednesday's page never
@@ -210,6 +215,7 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
     try { localStorage.setItem(KEY, JSON.stringify(
       {veto: Array.from(veto), flag: Array.from(flag),
        star: Array.from(star)})); } catch(e){}
+    if (handover) handover.changed();
   }
 
   document.title = L.title || "Review Queue";
@@ -467,7 +473,7 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
     });
   });
 
-  document.getElementById("hand").addEventListener("click", function(){
+  function buildHandover(){
     var byId = {}; (D.items||[]).forEach(function(i){ byId[i.id]=i; });
     var block = {
       queue: D.kind, from: D.from, to: D.to,
@@ -491,18 +497,26 @@ textarea{width:100%;min-height:210px;font-family:"IBM Plex Mono",monospace;
                 shown: i.t||""};
       })
     };
+    return block;
+  }
+  var handover = DailyReviewHandover.mount({data: D, buildBlock: buildHandover});
+  document.getElementById("export").addEventListener("click", function(){
     document.getElementById("out").value =
-      "```queue\n" + JSON.stringify(block, null, 1) + "\n```";
+      "```queue\n" + JSON.stringify(buildHandover(), null, 1) + "\n```";
+    put("copied", "");
     document.getElementById("dlg").showModal();
   });
   document.getElementById("close").addEventListener("click", function(){
     document.getElementById("dlg").close();
   });
-  document.getElementById("copy").addEventListener("click", function(){
+  document.getElementById("copy").addEventListener("click", async function(){
     var t = document.getElementById("out");
-    navigator.clipboard.writeText(t.value).then(
-      function(){ put("copied","copied"); },
-      function(){ t.select(); put("copied","press ⌘C"); });
+    t.focus(); t.select();
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(t.value);
+      put("copied", "Copied");
+    } catch(e) { put("copied", "Press Ctrl+C or Command+C to copy the selected export."); }
   });
 
   var fresh = (D.items||[]).filter(function(i){ return i["new"]; }).length;
