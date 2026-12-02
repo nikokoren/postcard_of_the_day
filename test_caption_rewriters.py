@@ -68,6 +68,27 @@ class ResultTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.accepted(result())
 
+    def test_stale_rewrite_is_replaced_once_and_other_entries_are_preserved(self):
+        baseline = {"new": {"was": "Old caption", "title": "Old answer"},
+                    "keep": {"was": "Other source", "title": "Reviewed"}}
+        additions = self.accepted(result(), baseline=baseline)
+        original = json.dumps(baseline, ensure_ascii=False, indent=1) + "\n"
+        merged = writers.append_corrections(original, additions)
+        self.assertEqual(merged.count('"new":'), 1)
+        self.assertEqual(json.loads(merged)["new"], additions["new"])
+        self.assertEqual(json.loads(merged)["keep"], baseline["keep"])
+        self.assertIn('"keep": ' + original.split('"keep": ', 1)[1], merged)
+
+    def test_main_accepts_rereview_of_stale_source_but_preserves_new_applicable_work(self):
+        main = {"new": {"was": "Old caption", "title": "Old answer"}}
+        branch = self.accepted(result(), baseline=main)
+        with patch.object(writers, "sources", return_value=self.sources):
+            merged = writers.reconcile_main(json.dumps(main), json.dumps(branch))
+            self.assertEqual(json.loads(merged), branch)
+            main["new"] = {"was": "Source caption", "title": "New human answer"}
+            with self.assertRaises(ValueError):
+                writers.reconcile_main(json.dumps(main), json.dumps(branch))
+
     def test_bad_style_and_wrong_types_are_rejected(self):
         for title in [None, "x" * 121, "[Place]. Subject", "Caption…", " A caption", "<b>Caption</b>"]:
             with self.subTest(title=title), self.assertRaises(ValueError):
@@ -138,12 +159,33 @@ class SnapshotTest(unittest.TestCase):
         self.directory = self.root / "inputs"
         for target, attribute, value in [
                 (writers, "ROOT", self.root),
+                (pending_rewrites, "POOL", str(self.root / "pool.json")),
                 (pending_rewrites, "FLAGGED", str(self.root / "flagged_text.json")),
                 (pending_rewrites, "CORRECTIONS", str(self.root / "corrections.json"))]:
             patcher = patch.object(target, attribute, value); patcher.start(); self.addCleanup(patcher.stop)
         writers.prepare(self.directory)
         self.candidate = self.root / "candidate.json"
         self.candidate.write_text(json.dumps(result()))
+
+    def test_stale_existing_correction_is_rereviewed_without_duplicate_json_keys(self):
+        old = {"new": {"was": "Old source", "title": "Old answer", "note": "Keep until reviewed"}}
+        (self.root / "corrections.json").write_text(json.dumps(old))
+        writers.prepare(self.directory)
+        writers.accept(self.directory, self.candidate, check=False)
+        text = (self.root / "corrections.json").read_text()
+        self.assertEqual(text.count('"new":'), 1)
+        self.assertEqual(json.loads(text)["new"]["was"], "Source caption")
+        self.assertNotIn("new", [f["id"] for f in pending_rewrites.pending()])
+
+    def test_newer_human_edits_to_even_a_stale_correction_are_preserved(self):
+        old = {"new": {"was": "Old source", "title": "Old answer"}}
+        (self.root / "corrections.json").write_text(json.dumps(old))
+        writers.prepare(self.directory)
+        old["new"]["note"] = "New human decision after preparation"
+        (self.root / "corrections.json").write_text(json.dumps(old))
+        with self.assertRaises(ValueError):
+            writers.accept(self.directory, self.candidate, allow_completed=True, check=False)
+        self.assertEqual(writers.load(self.root / "corrections.json"), old)
 
     def test_snapshot_uses_full_current_source_and_reports_removed_flags(self):
         data = writers.load(self.directory / "pending.json")

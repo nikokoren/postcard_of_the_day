@@ -26,6 +26,7 @@ statements, sheet numbers and redundant technical subtitles. For postcards,
 do not confuse a publisher's address with the depicted place. Publication
 and creator details already have their own credit/byline fields.
 
-Only answer for the supplied pending ids. Existing corrections are not part
-of this task. If a caption cannot be resolved reliably, omit it instead of
+Only answer for the supplied pending ids. A changed catalogue caption may
+require re-evaluating an old correction; it must still answer the supplied
+current source text. Other existing corrections are outside this task. If a caption cannot be resolved reliably, omit it instead of
 inventing an answer; the workflow reports the remaining pending count.

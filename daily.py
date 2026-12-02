@@ -973,6 +973,11 @@ def corrections():
     return _corrections
 
 
+def correction_is_stale(entry):
+    fix = corrections().get(str(entry["id"]))
+    return bool(fix and fix.get("was") is not None and fix["was"] != entry["t"])
+
+
 def corrected(entry):
     """The hand-written caption for this entry, if it still applies."""
     fix = corrections().get(str(entry["id"]))
@@ -981,8 +986,8 @@ def corrected(entry):
     # A correction answers one particular caption. Archives do re-catalogue,
     # and a correction left pointing at text that has since changed would
     # put the answer to one question against another. Dropped, and the
-    # selftest says so rather than letting it pass unnoticed.
-    if fix.get("was") is not None and fix["was"] != entry["t"]:
+    # pending_rewrites reports it for review; the original is served meanwhile.
+    if correction_is_stale(entry):
         _stale.add(str(entry["id"]))
         return None
     return fix.get("title") or None
@@ -1278,9 +1283,13 @@ def picks_for_day(entries, cells, that_day, published, probe, refresh_captions=T
         if still_stands(standing, probe, banned):
             entry = by_image.get(standing[0])
             fixed = corrected(entry) if entry is not None else None
-            if fixed:
+            if fixed or (entry is not None and correction_is_stale(entry)):
                 standing = standing.copy()
-                standing[title_at] = title_line(dict(entry, te=fixed))
+                caption = dict(entry)
+                caption.pop("te", None)
+                if fixed:
+                    caption["te"] = fixed
+                standing[title_at] = title_line(caption)
             picks[key] = standing
             carried += 1
             continue
@@ -1405,9 +1414,11 @@ def load_pool():
     import translate
     refused = 0
 
+    stale_ids = {str(e["id"]) for e in entries if correction_is_stale(e)}
+
     def rendered(source, entry_id=None):
         nonlocal refused
-        if entry_id is not None and entry_id in untranslated():
+        if entry_id is not None and (entry_id in untranslated() or entry_id in stale_ids):
             return None
         hit = english.get(source)
         out = translate.tidy(source, hit.get("en") if hit else None)
@@ -1417,6 +1428,9 @@ def load_pool():
         return out
 
     for entry in entries:
+        # Never retain English embedded by an older build or catalogue entry.
+        entry.pop("te", None)
+        entry.pop("ple", None)
         slug, label = region_for(entry.get("cn"), entry.get("ct"))
         if slug:
             entry["rg"], entry["rgn"] = slug, label
@@ -1790,6 +1804,32 @@ def graz_feed(entries, day, check, path=GRAZ_PATH):
     return 0
 
 
+def correction_failures(entries):
+    """Check applicable rewrites, while retaining dormant and stale work."""
+    by_id = {str(e["id"]): e for e in entries}
+    failures, dormant, stale = [], [], []
+    for item, fix in corrections().items():
+        entry = by_id.get(item)
+        if entry is None:
+            dormant.append(item)
+            continue
+        if correction_is_stale(entry):
+            stale.append(item)
+            if corrected(entry) is not None:
+                failures.append(f"stale correction {item} is still served")
+            if entry.get("te") or entry.get("ple"):
+                failures.append(f"stale correction {item} still has translated text")
+            continue
+        if entry.get("te") != fix.get("title"):
+            failures.append(f"correction {item} is not what gets served: {entry.get('te')!r}")
+    if dormant:
+        print(f"NOTICE: {len(dormant)} corrections retained for entries outside the current pool")
+    if stale:
+        print("NOTICE: changed catalogue captions need review: " + ", ".join(stale))
+        print("Run python3 pending_rewrites.py --task for the current source text")
+    return failures
+
+
 def selftest(entries, day):
     failures = []
 
@@ -1878,27 +1918,8 @@ def selftest(entries, day):
     if not translate.usable_failures():
         check("translations cannot rename or invent", True)
 
-    # A caption written by hand has to actually reach the panel, and has
-    # to still be answering the caption it was written for. A correction
-    # that quietly stopped applying is worse than none: somebody looked
-    # at it, fixed it, and would have no way to know it had lapsed.
-    by_id = {str(e["id"]): e for e in entries}
-    for item, fix in corrections().items():
-        entry = by_id.get(item)
-        if entry is None:
-            check(f"correction {item} still has an entry", False, "gone from the pool")
-            continue
-        check(f"correction {item} matches the caption it corrects",
-              fix.get("was") == entry["t"], f"pool now says {entry['t']!r}")
-        check(f"correction {item} is what gets served",
-              entry.get("te") == fix.get("title"), f"served {entry.get('te')!r}")
-    if corrections():
-        check("a correction outranks a flag",
-              all(str(e["id"]) not in untranslated()
-                  or e.get("te") == corrections()[str(e["id"])].get("title")
-                  for e in entries if str(e["id"]) in corrections()))
-    check("no correction has gone stale", not stale_corrections(),
-          f"{sorted(stale_corrections())}")
+    for failure in correction_failures(entries):
+        check("caption correction", False, failure)
 
     # A star only takes effect in company. A cell with enough of them
     # serves those and nothing else; one without enough is untouched,
@@ -2473,12 +2494,16 @@ def selftest(entries, day):
           "no card from: " + ", ".join(sorted(set(MASTER_SIZE) - set(by_src))))
     for src, entry in sorted(by_src.items()):
         link = master_url(entry)
-        check("the printable link for {} is not the panel one".format(src),
-              link != image_url(entry),
-              "both are {}".format(link))
-        check("and asks for a size, not a box",
-              "/full/" in link and "!" not in link.rsplit("/full/", 1)[-1],
-              link)
+        if entry.get("k") == "fixed" and link == entry["b"]:
+            # Some Europeana providers serve a single JPEG, not IIIF.
+            check("the direct scan for {} remains unchanged".format(src),
+                  link == image_url(entry) and link.startswith(("https://", "http://")),
+                  link)
+        else:
+            check("the printable link for {} is not the panel one".format(src),
+                  link != image_url(entry), "both are {}".format(link))
+            check("and asks for a size, not a box",
+                  "/full/" in link and "!" not in link.rsplit("/full/", 1)[-1], link)
     # Pinned to the measurement rather than read back off MASTER_SIZE,
     # which would pass whatever it said. IIIF 2 spells this size `full`
     # and IIIF 3 `max`; the Rijksmuseum's host answers 400 to `full` and

@@ -109,8 +109,9 @@ def additions_for(result, baseline, expected, current_sources, completed=()):
         if item in completed:
             # A newer human/merged correction wins over an older model attempt.
             continue
-        if item in baseline:
-            raise ValueError("provider attempted to replace an existing correction")
+        if item in baseline and (baseline[item].get("was") is None
+                                 or baseline[item]["was"] == expected[item]["was"]):
+            raise ValueError("provider attempted to replace an applicable correction")
         if (fix["was"] != expected[item]["was"] or item not in current_sources
                 or fix["was"] != current_sources[item]["t"]):
             raise ValueError("source caption changed; prepare a new batch")
@@ -131,6 +132,25 @@ def additions_for(result, baseline, expected, current_sources, completed=()):
 def append_corrections(text, additions):
     """Preserve all existing entries and their formatting."""
     base = json.loads(text)
+    # Replace only the value of an explicitly re-reviewed stale correction.
+    # Locate top-level JSON values to preserve all other entries byte-for-byte.
+    decoder, position, replacements = json.JSONDecoder(), text.index("{") + 1, []
+    while base and position < text.rfind("}"):
+        while text[position].isspace() or text[position] == ",":
+            position += 1
+        if text[position] == "}":
+            break
+        item, position = decoder.raw_decode(text, position)
+        position = text.index(":", position) + 1
+        while text[position].isspace():
+            position += 1
+        start = position
+        _, position = decoder.raw_decode(text, position)
+        if item in additions:
+            replacements.append((start, position, json.dumps(additions[item], ensure_ascii=False)))
+    for start, end, value in reversed(replacements):
+        text = text[:start] + value + text[end:]
+    additions = {item: fix for item, fix in additions.items() if item not in base}
     if not additions:
         return text
     if not base:
@@ -142,9 +162,15 @@ def append_corrections(text, additions):
 
 def reconcile_main(main_text, branch_text):
     main, branch = json.loads(main_text), json.loads(branch_text)
-    if any(branch[item] != main[item] for item in branch.keys() & main.keys()):
+    entries = sources()
+    replaced = {item for item in branch.keys() & main.keys()
+                if branch[item] != main[item] and item in entries
+                and main[item].get("was") is not None
+                and main[item]["was"] != entries[item]["t"]
+                and branch[item].get("was") == entries[item]["t"]}
+    if any(branch[item] != main[item] for item in branch.keys() & main.keys() - replaced):
         raise ValueError("rewrite branch conflicts with a main correction; resolve it without overwriting either decision")
-    return append_corrections(main_text, {item: fix for item, fix in branch.items() if item not in main})
+    return append_corrections(main_text, {item: fix for item, fix in branch.items() if item not in main or item in replaced})
 
 
 def sync_main():
@@ -179,7 +205,7 @@ def select():
         raise ValueError("No configured provider produced a validated result; captions remain pending")
     else:
         summary("No provider is enabled with credentials. Captions remain queued; configure Actions secrets or enable a writer.")
-        print("::notice::Captions remain queued. Configure OPENAI_API_KEY or a working Claude credential in Actions secrets and enable its writer.")
+        print("::notice::Captions remain queued. Configure CODEX_AUTH_JSON or a working Claude subscription credential in Actions secrets and enable its writer.")
 
 
 def accept(directory, candidate, allow_completed=False, check=True):
@@ -197,6 +223,11 @@ def accept(directory, candidate, allow_completed=False, check=True):
         raise ValueError("corrections changed since preparation")
     now_pending = {str(flag["id"]) for flag in pending_rewrites.pending()}
     completed = set(expected) - now_pending if allow_completed else set()
+    # A human may have edited even a stale correction after preparation.
+    previous = json.loads(original)
+    for item in expected.keys() & baseline.keys():
+        if item not in completed and baseline[item] != previous.get(item):
+            raise ValueError("a newer correction changed after preparation; preserve it")
     additions = additions_for(load(candidate), baseline, expected, sources(), completed)
     if not additions and not allow_completed:
         raise ValueError("provider made no valid progress")

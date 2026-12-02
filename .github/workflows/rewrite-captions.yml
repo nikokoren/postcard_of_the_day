@@ -131,8 +131,8 @@ jobs:
       - name: Check provider configuration (presence only)
         id: gate
         env:
-          CODEX_READY: ${{ secrets.OPENAI_API_KEY != '' && vars.CAPTION_CODEX_ENABLED != 'false' }}
-          CLAUDE_READY: ${{ (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') && vars.CAPTION_CLAUDE_ENABLED != 'false' }}
+          CODEX_READY: ${{ secrets.CODEX_AUTH_JSON != '' && vars.CAPTION_CODEX_ENABLED != 'false' }}
+          CLAUDE_READY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' && vars.CAPTION_CLAUDE_ENABLED != 'false' }}
         run: |
           echo "codex_ready=$CODEX_READY" >> "$GITHUB_OUTPUT"
           echo "claude_ready=$CLAUDE_READY" >> "$GITHUB_OUTPUT"
@@ -168,19 +168,20 @@ jobs:
           path: caption-inputs
       - name: Restore the prepared correction baseline
         run: cp caption-inputs/baseline.json corrections.json
-      - name: Ask Codex for structured captions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned Codex CLI
+        run: npm install --global @openai/codex@0.173.0
+      - name: Ask Codex using the ChatGPT subscription
         id: write
         continue-on-error: true
-        uses: openai/codex-action@v1
-        with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          permission-profile: ":read-only"
-          safety-strategy: drop-sudo
-          prompt-file: caption-inputs/prompt.md
-          output-schema-file: caption-inputs/schema.json
-          output-file: ${{ runner.temp }}/codex-captions.json
-          allow-bots: true
-          allow-bot-users: "github-actions[bot]"
+        env:
+          SUBSCRIPTION_AUTH: ${{ secrets.CODEX_AUTH_JSON }}
+        run: python3 subscription_codex.py --inputs caption-inputs --output "$RUNNER_TEMP/codex-captions.json"
+      - name: Remove subscription credentials
+        if: always()
+        run: rm -f "$HOME/.codex/auth.json"
       - name: Accept Codex only after source, style and feed checks
         id: accept
         if: steps.write.outcome == 'success'
@@ -228,8 +229,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           github_token: ${{ github.token }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.ANTHROPIC_API_KEY == '' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: "github-actions"
           prompt: Read caption-inputs/prompt.md and return only the requested structured JSON. Do not edit files or run shell commands.
           claude_args: >-
@@ -364,7 +364,7 @@ jobs:
           git show origin/main:corrections.json > "$RUNNER_TEMP/base.json"
           written="$(jq -n --slurpfile now corrections.json \
                           --slurpfile base "$RUNNER_TEMP/base.json" \
-                       '(($now[0] | keys) - ($base[0] | keys)) | length')"
+                       '[$now[0] | to_entries[] | select(.value != $base[0][.key])] | length')"
           # This fresh publisher job retains its own checkout credentials.
           git push origin "HEAD:refs/heads/$branch"
           {
