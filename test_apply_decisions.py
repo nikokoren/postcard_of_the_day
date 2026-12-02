@@ -75,6 +75,11 @@ def main():
         return out
 
     print("accepts:")
+    rc, out, after, _ = run(None, raw=json.dumps(block(vetoed=["b"])))
+    check("a raw exported JSON object", rc == 0 and after["vetoed"] == ["a", "b"], out)
+    rc, out, after, _ = run(None, raw='[]')
+    check("a non-object JSON export is refused without changes", rc != 0 and after == BASE, out)
+
     # The queue window is a week or a fortnight wide and slides every
     # morning, so a pass done today often ends *earlier* than a window
     # reviewed a week ago -- and is still the first look at what the

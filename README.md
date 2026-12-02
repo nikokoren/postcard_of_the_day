@@ -934,3 +934,16 @@ workflow with **test_login** checked. On a PR branch this tests that branch's
 code and the repository secret, without merging or changing any captions.
 It requires an exact structured response from the model; login status alone
 is not treated as a successful test.
+
+
+### Recovering a review import
+
+Review handoffs accept a fenced `queue` block or the intact exported JSON
+object. The owner check and queue/pool validation apply to both formats.
+If a rebuild, validation or push fails, the original comment remains available.
+After fixing the fault, run **Apply Review Decisions** manually with `comment_id`
+(the number after `issuecomment-` in the comment's link). It fetches that exact
+comment, verifies its author is the repository owner, then unions the decisions
+into current main and reruns the publication checks. No new paste is required.
+Only the owner can request this replay. A successful push is required before
+reporting that the decisions were saved.
