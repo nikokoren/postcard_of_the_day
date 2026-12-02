@@ -53,7 +53,6 @@ jobs:
     outputs:
       pending: ${{ steps.inputs.outputs.pending }}
       eligible: ${{ steps.inputs.outputs.eligible }}
-      schema: ${{ steps.inputs.outputs.schema }}
       main_sha: ${{ steps.ref.outputs.sha }}
       branch: ${{ steps.open.outputs.branch }}
       number: ${{ steps.open.outputs.number }}
@@ -250,6 +249,16 @@ jobs:
           path: caption-inputs
       - name: Restore the prepared correction baseline
         run: cp caption-inputs/baseline.json corrections.json
+      - name: Read the schema from the shared input artifact
+        id: schema
+        run: |
+          python3 - <<'PYSCHEMA'
+          import json, os
+          from pathlib import Path
+          schema = json.loads(Path("caption-inputs/schema.json").read_text())
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("value=" + json.dumps(schema, separators=(",", ":")) + "\n")
+          PYSCHEMA
       - name: Ask Claude for structured captions
         id: write
         continue-on-error: true
@@ -261,7 +270,7 @@ jobs:
           prompt: Read caption-inputs/prompt.md and return only the requested structured JSON. Do not edit files or run shell commands.
           claude_args: >-
             --max-turns 120 --allowedTools "Read(./caption-inputs/prompt.md)"
-            --json-schema '${{ needs.prepare.outputs.schema }}'
+            --json-schema '${{ steps.schema.outputs.value }}'
       - name: Accept Claude only after source, style and feed checks
         id: accept
         if: steps.write.outcome == 'success'
