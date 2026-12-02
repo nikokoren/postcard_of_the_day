@@ -3748,5 +3748,190 @@
   "note": "This is already the correct place name, not Dutch vocabulary to translate. A place-only caption is complete when the archive supplies no subject; retain its spelling and hyphen without inventing a scene description.",
   "title": "Nieuw-Nickerie",
   "was": "Nieuw-Nickerie"
+ },
+ "dc:commonwealth:x346g7342": {
+  "note": "Recast the English wording as a natural phrase, led with Montreal and omitted the abbreviated province.",
+  "title": "Montreal. A horse-drawn cab",
+  "was": "Horse and cab, Montreal, Que"
+ },
+ "dc:commonwealth:z890vg026": {
+  "note": "Read the irregular Greek spelling as a reference to the Horologion of Kyrrhestes, the Athenian monument known in English as the Tower of the Winds.",
+  "title": "Athens. The Tower of the Winds",
+  "was": "Ωρολογιον Κηρυστου"
+ },
+ "graz:o:gm.1031": {
+  "note": "Restored the capitalization of Luegg, identified it as Luegg House on Hauptplatz using the catalogue location and normalized the punctuation.",
+  "title": "Graz. Luegg House on Hauptplatz",
+  "was": "Graz.-luegg"
+ },
+ "graz:o:gm.1679": {
+  "note": "Translated Philatelistenheim as the philatelists’ clubhouse and Philatelistentag as the Philatelic Congress. Kept the event’s number and full dates and removed the official postcard wording and repeated place name.",
+  "title": "Graz. The philatelists’ clubhouse and the 6th Austrian Philatelic Congress, 17–18 September 1927",
+  "was": "Philatelistenheim in Graz, Offizielle Festpostkarte anläßlich des VI. österr. Philatelistentages in Graz am 17. u. 18. Sept. 1927"
+ },
+ "graz:o:gm.193": {
+  "note": "Translated Ecke as corner and expanded the shared street suffix, using standard German spelling for both street names.",
+  "title": "Graz. The corner of Annenstraße and Volksgartenstraße",
+  "was": "Graz. Ecke der Annen- und Volksgartenstrasse"
+ },
+ "graz:o:gm.4720": {
+  "note": "Kept Schanzgraben as a place name, translated Stadtpark as city park and omitted the generic view wording in Partie.",
+  "title": "Graz. The Schanzgraben in the city park",
+  "was": "Partie am Schanzgraben im Grazer Stadtpark"
+ },
+ "loc:2018690303": {
+  "note": "Translated the romanized Russian, used the standard English spelling Krasnoyarsk and rendered Goszapovednik as Nature Reserve. Kept Eastern Siberia and the skiers’ destination.",
+  "title": "Krasnoyarsk, Eastern Siberia. Skiing to the Second Pillar in Stolby Nature Reserve",
+  "was": "Krasnoi︠a︡rsk. Vostochnai︠a︡ Sibirʹ. Goszapovednik \"Stolby\". Na lyzhakh ko vtoromu stolbu"
+ },
+ "loc:2018691174": {
+  "note": "Rendered the romanized Russian in conventional English spellings, translated zaliv as bay and retained the historical designation Buryat ASSR.",
+  "title": "Buryat ASSR. Chivyrkuysky Bay on Lake Baikal",
+  "was": "Buri︠a︡tskai︠a︡ ASSR. Chivyrkuĭskiĭ zaliv ozera Baĭkal"
+ },
+ "loc:2025662589": {
+  "note": "Used sentence case and recast marriage place as wedding site. Kept 1769 with the palm tree and preserved the source’s claim that it was California’s first.",
+  "title": "California’s first palm tree (1769) at Ramona’s wedding site",
+  "was": "First Palm Tree in California, 1769, Ramona's Marriage Place"
+ },
+ "loc:2025702824": {
+  "note": "Translated the German camp description, preserved the stated coordinate and used the catalogue year to expand the event date.",
+  "title": "Northernmost camp at 86° 13′ 36″ on 8 April 1895",
+  "was": "Nordlichstes Lager, 86° 13' 36\", 8 April 95"
+ },
+ "loc:2025703019": {
+  "note": "Used Vienna and the established English names for the library and its Prunksaal.",
+  "title": "Vienna. The State Hall of the Austrian National Library",
+  "was": "Wien. Nationalbibliothek, Prunksaal"
+ },
+ "loc:2025703139": {
+  "note": "Translated the French Hôtel de Ville as city hall and kept the city name as given.",
+  "title": "Bruges. The city hall",
+  "was": "Bruges. L'Hotel de Ville"
+ },
+ "loc:2025705597": {
+  "note": "Restored the apostrophe in Ploumanac’h and translated the coastal region and lighthouse subject. Removed the series heading and abbreviated department.",
+  "title": "Ploumanac’h, Brittany. Rocks by the lighthouse on the Granite Coast",
+  "was": "La Douce France - Bretagne. Cote de Granit. Ploumanach (C.-du-N.) Les Rochers du Phare"
+ },
+ "loc:2025707007": {
+  "note": "Retained the historical French name Fontarabie alongside the current name Hondarribia. Kept the Spanish street name and translated Côte Basque, omitting the series heading and the nearby-town locator.",
+  "title": "Fontarabie (Hondarribia). Calle Mayor on the Basque Coast",
+  "was": "La Douce France. Cote Basque. Environs d'Hendaye. Fontarabie - La Calle Mayor"
+ },
+ "loc:2025707580": {
+  "note": "Restored the accent in Jumièges and combined the abbey ruins and church nave into one caption.",
+  "title": "Jumièges Abbey. The nave of the ruined abbey church",
+  "was": "Ruines de l'Abbaye de Jumieges. Nef de l'Eglise"
+ },
+ "loc:2025707990": {
+  "note": "Kept Grand Foyer as the room name and used Palais Garnier for the opera house. Omitted the construction dates and architect credit from the headline.",
+  "title": "Paris. The Grand Foyer of the Palais Garnier",
+  "was": "Paris. Opera, construit par Charles Garnier (1861-1875) Le Grand Foyer"
+ },
+ "loc:2025709627": {
+  "note": "Used the English name Rhine and kept Siebengebirge as a proper name. Joined the two geographic subjects without inferring a viewpoint from the ellipsis.",
+  "title": "The Rhine and the Siebengebirge",
+  "was": "Der Blick auf den Rhein ... Das Siebengebirge"
+ },
+ "loc:2025709864": {
+  "note": "Translated Herbstliches Leuchten as Autumn glow and omitted the E. Hase credit from the headline.",
+  "title": "Autumn glow",
+  "was": "Herbstliches Leuchten. E. Hase"
+ },
+ "loc:2025710352": {
+  "note": "Translated Alt-Stuttgart and the architectural description, kept the church name and removed the repeated location and landmark wording.",
+  "title": "Old Stuttgart. The late Gothic main tower of the Stiftskirche",
+  "was": "Stuttgart: Alt-Stuttgart. Der Spatgotische Hauptturm der stiftskirche, das Wahrzeichen von Alt-Stuttgart"
+ },
+ "loc:2025710760": {
+  "note": "Used the standard English spelling Al-Aqsa Mosque and retained the source’s place-led structure.",
+  "title": "Jerusalem. Al-Aqsa Mosque",
+  "was": "Jerusalem. El Aksa Mosque"
+ },
+ "loc:2025712952": {
+  "note": "Used Oval Fountain, the English name for the Fontana dell’Ovato, and joined the fountain and villa into a single phrase.",
+  "title": "Tivoli. The Oval Fountain at Villa d’Este",
+  "was": "Tivoli. Villa d'Este. Fountain of the Ovato"
+ },
+ "loc:2025713279": {
+  "note": "Led with Nikkō, used standard romanization for Nikkō and Chūzenji and kept Utagahama as a place name.",
+  "title": "Nikkō. Utagahama on Lake Chūzenji",
+  "was": "Utagahama Chuzenji Lake, Nikko"
+ },
+ "loc:2025716141": {
+  "note": "Translated mit as with and used the usual English article for the Matterhorn. Preserved both place names.",
+  "title": "Riffelalp with the Matterhorn",
+  "was": "Riffelalp mit Matterhorn"
+ },
+ "loc:2025716321": {
+  "note": "Used the English place name Crimea and the sanatorium spelling supplied in the English gloss. Removed the duplicate romanized caption and stray bracket.",
+  "title": "Crimea. Kurpaty Sanatorium",
+  "was": "Krym. Sanatorii Kyrpaty [Crimea. Kurpaty Sanatorium"
+ },
+ "onb:AK008_466": {
+  "note": "Kept the established mountain name as given. The single name works as a complete caption.",
+  "title": "Dachstein",
+  "was": "Dachstein"
+ },
+ "onb:AK053_427": {
+  "note": "Retained the historical name Pressburg, added the current name from the catalogue and translated Schloss as castle.",
+  "title": "Pressburg (Bratislava). The castle",
+  "was": "Pressburg, Schloss"
+ },
+ "onb:AK076_106": {
+  "note": "Recast the catalogue punctuation as a place-led caption and kept the source’s general description of the fortress.",
+  "title": "Sidon. The fortress",
+  "was": "Sidon, Fortress"
+ },
+ "onb:AK079_235": {
+  "note": "Expanded the German abbreviation a. D as an der Donau and rendered it naturally in English as on the Danube.",
+  "title": "Ulm on the Danube",
+  "was": "Ulm a. D"
+ },
+ "onb:AK083_301": {
+  "note": "Kept all three place names and used a conjunction to connect the two subjects without assigning a viewpoint.",
+  "title": "Rio de Janeiro. Botafogo and Corcovado",
+  "was": "Rio de Janeiro, Botafogo, Corcovado"
+ },
+ "onb:AK102_132": {
+  "note": "Kept Santos as the sole subject and omitted the country label.",
+  "title": "Santos",
+  "was": "Brasil, Santos"
+ },
+ "onb:AK102_328": {
+  "note": "Kept the established English name and set it apart from the city with a period.",
+  "title": "Shanghai. The Bund",
+  "was": "Shanghai, The Bund"
+ },
+ "onb:AK107_273": {
+  "note": "Translated Hangbrug as suspension bridge, kept the historical name Buitenzorg alongside Bogor and preserved the period spelling of Batoe Toelis.",
+  "title": "Buitenzorg (Bogor). The suspension bridge at Batoe Toelis",
+  "was": "Buitenzorg, Hangbrug Batoe toelis"
+ },
+ "onb:AK110_388": {
+  "note": "Translated Corne d’or using its established English name, Golden Horn, and retained the historical names Constantinople and Cassim Pacha.",
+  "title": "Constantinople. Cassim Pacha on the Golden Horn",
+  "was": "Constantinople, Corne d'or, Cassim Pacha"
+ },
+ "rijks:NG-2016-50-20": {
+  "note": "Translated bruiloftsoptocht as wedding procession and preserved the movement through the city expressed by door.",
+  "title": "A wedding procession through Paramaribo",
+  "was": "Bruiloftsoptocht door Paramaribo"
+ },
+ "rijks:NG-2016-50-34": {
+  "note": "Kept Drambrandersgracht intact as the place name. It works as a standalone caption.",
+  "title": "Drambrandersgracht",
+  "was": "Drambrandersgracht"
+ },
+ "rijks:NG-2016-50-57": {
+  "note": "Preserved Mindrineti, reordered the words for English and used sentence case for the station descriptor.",
+  "title": "Mindrineti station",
+  "was": "Station Mindrineti"
+ },
+ "rijks:RP-P-OB-106.182": {
+  "note": "Kept both names as supplied and used the idiomatic English phrase build a snowman.",
+  "title": "Beatrix and Irene build a snowman",
+  "was": "Beatrix en Irene maken een sneeuwpop"
  }
 }
