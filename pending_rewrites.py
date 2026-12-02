@@ -38,16 +38,25 @@ def load(path, empty):
 
 
 def pending():
-    """Flags with no correction written for them yet, newest last."""
+    """Unfixed flags and corrections invalidated by new catalogue text."""
     done = load(CORRECTIONS, {})
+    now = captions()
+    stale = {item for item, fix in done.items()
+             if item in now and fix.get("was") is not None
+             and fix["was"] != now[item]}
     out = []
     seen = set()
     for flag in load(FLAGGED, []):
         item = str(flag.get("id") or "")
-        if not item or item in done or item in seen:
+        if not item or (item in done and item not in stale) or item in seen:
             continue
         seen.add(item)
-        out.append(flag)
+        out.append(dict(flag, reason="catalogue changed") if item in stale else flag)
+    # Re-cataloguing needs review even if no original flag was recorded.
+    for item in sorted(stale - seen):
+        out.append({"id": item, "source": done[item]["was"],
+                    "shown": done[item].get("title", ""),
+                    "reason": "catalogue changed"})
     return out
 
 
@@ -93,6 +102,8 @@ def main():
         shown = flag.get("shown") or ""
         here = now.get(item)
         print("- id: {}".format(item))
+        if flag.get("reason"):
+            print("  needs review: {}".format(flag["reason"]))
         print("  detected language: {}".format(flag.get("lang") or "unknown"))
         print("  archive's own words: {}".format(source or "(not recorded)"))
         if shown and shown != source:
