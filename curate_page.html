@@ -87,6 +87,9 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
       <b id="nclear">0</b> <span id="unitlabel">cells</span> cleared here</span>
     <button id="hideDone" aria-pressed="false">Hide cleared</button>
     <button id="hand">Hand over decisions</button>
+    <button id="github-connect">Connect GitHub</button>
+    <button id="export">Export</button>
+    <span class="status" id="handover-status" role="status" aria-live="polite"></span>
     <a class="other" href="index.html">&larr; This week's queue</a>
   </div>
 </header>
@@ -94,16 +97,21 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
 <p class="note" id="note"></p>
 </div>
 <dialog id="dlg"><div class="dlg">
-  <h2 style="margin:0 0 8px;font-size:15px">Paste this into the reminder issue</h2>
-  <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted)">
-    Carries no review window, so it adds stars and vetoes without moving
-    how far the dated review has reached.</p>
+  <h2 style="margin:0 0 8px;font-size:15px">Export decisions</h2>
+  <p>This is a backup export. Hand over decisions submits directly when
+     GitHub is connected. You can also paste this block into the review issue;
+     it adds your decisions without discarding earlier reviews.</p>
+  <p>This queue adds stars and vetoes without advancing the dated review window.</p>
   <textarea id="out" readonly></textarea>
   <div style="display:flex;gap:8px;margin-top:10px">
     <button id="copy">Copy</button><button id="close">Close</button>
+    <span class="status" id="copied"></span>
   </div>
 </div></dialog>
 <script id="data" type="application/json">__DATA__</script>
+<script>
+__HANDOVER_JS__
+</script>
 <script>
 (function(){
   var D = JSON.parse(document.getElementById("data").textContent);
@@ -132,6 +140,7 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
         {veto: Array.from(veto), star: Array.from(star),
          flag: was.flag || []}));
     } catch(e){}
+    if (handover) handover.changed();
   }
 
   // How many of this cell's offered cards are starred now, which is what
@@ -278,7 +287,7 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
     this.setAttribute("aria-pressed", pressed("hideDone")?"false":"true");
     counts();
   });
-  document.getElementById("hand").addEventListener("click", function(){
+  function buildHandover(){
     // No window: this queue is not a span of days, and sending one would
     // move how far the dated review claims to have reached. The applier
     // keeps the later of the two and leaves it alone when neither is
@@ -288,18 +297,26 @@ textarea{width:100%;height:230px;font:11.5px/1.45 ui-monospace,monospace;
       starred: Array.from(star).sort(),
       vetoed: Array.from(veto).sort()
     };
+    return block;
+  }
+  var handover = DailyReviewHandover.mount({data: D, buildBlock: buildHandover});
+  document.getElementById("export").addEventListener("click", function(){
     document.getElementById("out").value =
-      "```queue\n" + JSON.stringify(block, null, 1) + "\n```";
+      "```queue\n" + JSON.stringify(buildHandover(), null, 1) + "\n```";
+    put("copied", "");
     document.getElementById("dlg").showModal();
   });
   document.getElementById("close").addEventListener("click", function(){
     document.getElementById("dlg").close();
   });
-  document.getElementById("copy").addEventListener("click", function(){
+  document.getElementById("copy").addEventListener("click", async function(){
     var t = document.getElementById("out");
-    t.select();
-    try { navigator.clipboard.writeText(t.value); } catch(e){ document.execCommand("copy"); }
-    this.textContent = "Copied";
+    t.focus(); t.select();
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(t.value);
+      put("copied", "Copied");
+    } catch(e) { put("copied", "Press Ctrl+C or Command+C to copy the selected export."); }
   });
   render();
 })();

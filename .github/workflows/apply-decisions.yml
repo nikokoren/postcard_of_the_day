@@ -1,10 +1,8 @@
 name: Apply Review Decisions
 
-# The comment on the reminder issue is the whole handover: a person
-# reviews the queue, presses "Hand over decisions", and pastes the block
-# here. This reads it, writes curation.json, rebuilds the feed and
-# pushes -- so a pass costs a copy and a paste rather than a
-# conversation.
+# Hand over decisions posts an owner-authored comment directly from the
+# review page. Manual exports and replaying an existing comment work too.
+# This validates the decisions, rebuilds the feed and pages, then saves them.
 #
 # Only the repository owner is listened to. This path turns text from a
 # comment box into what a plugin serves, and apply_decisions.py refuses
@@ -31,7 +29,9 @@ permissions:
   actions: write
 
 concurrency:
-  group: apply-decisions
+  # Distinct handoffs must not replace each other in GitHub's pending slot.
+  # Replays of the same comment remain serialized; push retries merge votes.
+  group: apply-decisions-${{ github.event.comment.id || inputs.comment_id }}
   cancel-in-progress: false
 
 jobs:
@@ -204,6 +204,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SAVED: ${{ steps.push.outputs.saved }}
+          APPLIED: ${{ steps.apply.outputs.ok }}
+          RESULT: ${{ job.status }}
+          REVIEW_COMMENT_ID: ${{ steps.comment.outputs.comment_id }}
           ISSUE: ${{ steps.comment.outputs.issue }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -230,4 +233,5 @@ jobs:
               echo "you do not need to paste the block again. [The run]($RUN)"
             } > reply.md
           fi
+          python3 review_receipt.py reply.md
           gh issue comment "$ISSUE" --body-file reply.md

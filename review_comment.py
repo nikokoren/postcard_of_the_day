@@ -31,14 +31,19 @@ def load_comment(event, repository, owner, actor, event_name, fetch):
 
 def main():
     try:
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
         issue, body = load_comment(
-            json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()),
+            event,
             os.environ["GITHUB_REPOSITORY"], os.environ["REPO_OWNER"],
             os.environ["GITHUB_ACTOR"], os.environ["GITHUB_EVENT_NAME"],
             lambda path: json.loads(subprocess.check_output(["gh", "api", path], text=True)))
+        comment_id = str((event.get("inputs") or {}).get("comment_id") if
+                         os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" else event["comment"]["id"])
+        if not re.fullmatch(r"[1-9][0-9]*", comment_id):
+            raise ValueError("invalid source comment ID")
         (Path(os.environ["RUNNER_TEMP"]) / "review-comment.txt").write_text(body)
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-            output.write(f"issue={issue}\n")
+            output.write(f"issue={issue}\ncomment_id={comment_id}\n")
         print(f"Loaded an owner-authored review for issue #{issue}")
         return 0
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
