@@ -3938,5 +3938,120 @@
   "note": "Put Amsterdam first, preserved the names Oudekerksplein and Oude Kerk, and used “and” to join the square and the church tower in a natural English headline.",
   "title": "Amsterdam. Oudekerksplein and the tower of the Oude Kerk",
   "was": "Oudekerksplein met de toren van de Oude Kerk te Amsterdam"
+ },
+ "dc:commonwealth:0p0974778": {
+  "note": "Moved the location to the front, kept the pier’s name and state, and removed the card number.",
+  "title": "Bar Harbor, Maine. Municipal Pier",
+  "was": "109 -- Municipal Pier, Bar Harbor, Maine"
+ },
+ "dc:commonwealth:jh346c74j": {
+  "note": "Translated the French description and retained Constantinople as the historical city name and Stamboul as the name of its old quarter.",
+  "title": "Constantinople. Street scene in Stamboul",
+  "was": "Constantinople. Scène de rue à Stamboul"
+ },
+ "dc:commonwealth:jw82b055r": {
+  "note": "Used the established English name Ephesus and translated the Greek as a description of the street associated with the library.",
+  "title": "Ephesus. The street of the library",
+  "was": "Ἔφεσος. Ή όδός τῆς βιβλιοθήκης"
+ },
+ "dc:commonwealth:wm11b828f": {
+  "note": "Translated Bend as dam and used the customary English spelling Mahmud and the modern Turkish spelling Bahçeköy for Bagtché-Keuy. Retained the historical city name.",
+  "title": "Constantinople. Sultan Mahmud’s dam at Bahçeköy",
+  "was": "Constantinople. Bend du Sultan Mahmoud a Bagtché-Keuy"
+ },
+ "dc:commonwealth:x346fp24b": {
+  "note": "Translated aeródromo as airfield, kept Avianca and Manzanillo as proper names, and dropped the country abbreviation.",
+  "title": "Cartagena. Avianca’s airfield at Manzanillo",
+  "was": "Aerodromo de la \"Avianca\" (Manzanillo), Cartagena, Col"
+ },
+ "dc:commonwealth:x346fr27k": {
+  "note": "Used the established English name Havana and rendered Capitolio as the National Capitol.",
+  "title": "Havana. The National Capitol",
+  "was": "Habana: Capitolio"
+ },
+ "dc:commonwealth:zk51w166k": {
+  "note": "Moved the location to the front, capitalized the building name, and restored the hyphen in the 12-story height description.",
+  "title": "Midland, Texas. The 12-story Petroleum Building",
+  "was": "12 - story petroleum building, Midland, Texas"
+ },
+ "graz:o:gm.2172": {
+  "note": "Interpreted Partien as a scenic view, used the direction recorded in the catalogue, and removed the postcard greeting.",
+  "title": "Graz. View of the Schlossberg toward the Kanonenbastei",
+  "was": "Partien v. Schlossberg. Gruss aus Graz"
+ },
+ "graz:o:gm.234": {
+  "note": "Translated Hausflur as the hallway of a house, expanded the abbreviated preposition, and kept the street name intact.",
+  "title": "Graz. The hallway of a house on Burggasse",
+  "was": "Graz-Hausflur i. d. Burggasse"
+ },
+ "loc:2020760596": {
+  "note": "Used the established English spelling Massawa, translated the Italian military designation, and removed the all-capital styling.",
+  "title": "Massawa. Garrison headquarters",
+  "was": "MASSAUA - Comando del Presidio"
+ },
+ "loc:2020760837": {
+  "note": "Used the established English spelling Mogadishu and retained the historical colonial designation in its standard English form.",
+  "title": "Mogadishu, Italian Somaliland",
+  "was": "SOMALIA ITALIANA - Mogadiscio"
+ },
+ "loc:2025662627": {
+  "note": "Removed the card number and combined the landmark and subject into one phrase.",
+  "title": "San Francisco. Sea lions at the Cliff House",
+  "was": "San Francisco 12. Cliff House. Sea Lions"
+ },
+ "loc:2025675128": {
+  "note": "Kept the rooftop viewpoint, combined the duplicate English and Spanish wording, and dropped the territory abbreviation.",
+  "title": "San Juan. View from the roof of the Governor’s Palace",
+  "was": "View from roof of Governor's Palace, Vista desde la azotea del Palacio, San Juan, P.R"
+ },
+ "loc:2025708225": {
+  "note": "Restored the accent in the museum’s name and translated the object description so that the century clearly dates the original relief.",
+  "title": "Musée de Cluny. Plaster cast of a 12th-century bas-relief from Notre-Dame de Paris",
+  "was": "Musee de Cluny - Moulage en platre d'un bas relief provenant de Notre-Dame de Paris, XIIe siecle"
+ },
+ "loc:2025710996": {
+  "note": "Used the established English name Mantua and removed the duplicated bilingual greeting.",
+  "title": "Mantua",
+  "was": "Saluti da Mantova Greetings from Mantova"
+ },
+ "loc:2025711180": {
+  "note": "Translated Fossa del Castello as castle moat and preserved what the three urns mark and whose executions they commemorate. Omitted the honorific ‘martyrs’.",
+  "title": "Trento’s castle moat. Three urns mark where Battisti, Filzi and Chiesa were executed",
+  "was": "Trento. Fossa del Castello: Le 3 urne indicano il luogo ove vennerogiustiziati I martiri Battisti, Filzi e Chiesa"
+ },
+ "loc:2025711411": {
+  "note": "Used the established English name Florence and retained the building’s historical Italian name.",
+  "title": "Florence. Palagio di Parte Guelfa",
+  "was": "Firenze. Palagio di Parte Guelfa"
+ },
+ "loc:2025711413": {
+  "note": "Rendered the Roman numeral as 80th and used the organizing society’s name to clarify the exhibition’s subject. Kept the venue and event dates.",
+  "title": "Florence. 80th National Fine Arts Exhibition at Palazzo Pitti, April–June 1927",
+  "was": "Societa delle belle arti di Firenze. LXXX A Esposizione Nazionale Palazzo Pitti - Aprile - Giugno 1927"
+ },
+ "loc:2025714409": {
+  "note": "Kept the Norwegian place name and removed the generic greeting, which supplies no additional subject.",
+  "title": "Lyngseidet",
+  "was": "Hilsen fra Lyngseidet"
+ },
+ "loc:2025716233": {
+  "note": "Used the established English name Ephesus and translated the French gymnase in its ancient architectural sense.",
+  "title": "Ephesus. The gymnasium",
+  "was": "Ephese. Gymnase"
+ },
+ "onb:AK061_467": {
+  "note": "Retained the historical name Pola and translated both the military swimming school and the bathing beach.",
+  "title": "Pola. Military swimming school and bathing beach",
+  "was": "Pola, Militärschwimmschule, Strandbad"
+ },
+ "onb:AK111_410": {
+  "note": "Restored the standard spelling of Kópháza, used the base form of the place name, and translated the church description.",
+  "title": "Kópháza. The pilgrimage church",
+  "was": "Kopházáról, Bucsujáró templom"
+ },
+ "rijks:RP-F-00-7442": {
+  "note": "Rendered the arrival as ‘reaches’ and retained the Dutch names of the person and church, the city, and the full event date.",
+  "title": "Delft. Hendrik van Mecklenburg-Schwerin’s funeral procession reaches the Nieuwe Kerk, 11 July 1934",
+  "was": "De aankomst voor de Nieuwe Kerk van de begrafenisstoet van Hendrik van Mecklenburg-Schwerin te Delft op 11 juli 1934"
  }
 }
