@@ -60,22 +60,59 @@
   Client.prototype.request = async function (path, method, data) {
     if (!this.token) throw new Error("Connect GitHub before handing over decisions.");
     if (path !== "/user" && !path.startsWith(this.base)) throw new Error("Unexpected GitHub destination.");
+    var requestToken = this.token;
     var controller = new AbortController(), timer = setTimeout(function () { controller.abort(); }, 25000);
     try {
       var response = await this.fetch("https://api.github.com" + path, {
         method: method || "GET", credentials: "omit", redirect: "error", cache: "no-store",
         referrerPolicy: "no-referrer", signal: controller.signal,
-        headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + this.token,
+        headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + requestToken,
           "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28"},
         body: data === undefined ? undefined : JSON.stringify(data)
       });
       if (!response.ok) {
-        function fail(message) { var failure = new Error(message); failure.safe = true; failure.status = response.status; throw failure; }
-        if (response.status === 401) { this.disconnect(); fail("GitHub connection expired. Connect again; your decisions are still kept."); }
-        if (response.status === 403 || response.status === 429) fail("GitHub refused the request. Check Issues read/write access, the issue lock, or the GitHub rate limit.");
-        if (response.status === 404) fail("GitHub could not access the review issue. Check access to both repositories.");
-        if (response.status === 422) fail("GitHub could not accept this review. Your decisions are kept; use Export as a backup.");
-        fail("GitHub could not complete the request. Your decisions are kept.");
+        var details = {};
+        try { details = await response.json(); } catch (_) {}
+        var reason = details && typeof details.message === "string" ? details.message : "";
+        var header = function (name) { return response.headers && response.headers.get ? response.headers.get(name) : null; };
+        var requestId = header("X-GitHub-Request-Id");
+        var diagnostic = requestId && /^[a-z0-9:.-]{1,100}$/i.test(requestId) && !requestId.includes(requestToken)
+          ? " GitHub request ID: " + requestId + "." : "";
+        function fail(message, code) {
+          var failure = new Error(message + diagnostic);
+          failure.safe = true; failure.status = response.status; failure.code = code;
+          throw failure;
+        }
+        if (response.status === 401) { this.disconnect(); fail("GitHub connection expired. Connect again; your decisions are still kept.", "authentication"); }
+        if (response.status === 403 || response.status === 429) {
+          var retry = header("Retry-After"), remaining = header("X-RateLimit-Remaining");
+          if (remaining === "0") {
+            fail("GitHub's API rate limit is exhausted. Wait for it to reset, then hand over again. Your decisions are kept.", "rate_limit");
+          }
+          if (response.status === 429 || retry || /secondary rate limit|abuse detection|temporarily blocked|rate limit exceeded/i.test(reason)) {
+            var delay = retry && /^\d+$/.test(retry) ? " Wait at least " + Math.min(Number(retry), 86400) + " seconds before retrying." : " Wait at least a minute before retrying.";
+            fail("GitHub is temporarily limiting requests." + delay + " Your decisions are kept.", "rate_limit");
+          }
+          if (/issue is locked|conversation is locked|issue has been locked|conversation has been locked/i.test(reason)) {
+            fail("GitHub says the review issue is locked. Unlock it on GitHub, then try again. Your decisions are kept.", "locked");
+          }
+          if (/repository.*archived|archived.*repository/i.test(reason)) {
+            fail("GitHub says the repository is archived and cannot accept reviews. Your decisions are kept.", "archived");
+          }
+          if (/resource not accessible by personal access token|resource not accessible by integration|insufficient.*(scope|permission)/i.test(reason)) {
+            fail("GitHub verified your account, but this token cannot access the review issue in " + this.repo + ". Edit the token: Repository access → Only select repositories → select both daily repositories; Permissions → add Issues read/write (Write includes read). Public repositories and Metadata alone are read-only. Then hand over again. Your decisions are kept.", "permissions");
+          }
+          // GitHub's JSON reason helps diagnose refusals without exposing headers
+          // or the token. Rendered only as text, with credential patterns removed.
+          var safeReason = reason.split(requestToken).join("[credential redacted]")
+            .replace(/(?:github_pat_|gh[pousr]_)[a-z0-9_]+/gi, "[credential redacted]")
+            .replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 240);
+          fail("GitHub denied this request (HTTP " + response.status + "). " + (safeReason ? "Reason: " + safeReason + ". " : "")
+            + "Check Issues read/write access for " + this.repo + ". Your decisions are kept.", "forbidden");
+        }
+        if (response.status === 404) fail("GitHub could not access the review issue. Check access to both repositories.", "not_found");
+        if (response.status === 422) fail("GitHub could not accept this review. Your decisions are kept; use Export as a backup.", "invalid_review");
+        fail("GitHub could not complete the request. Your decisions are kept.", "service");
       }
       return await response.json();
     } catch (error) {
@@ -203,16 +240,19 @@
     var dialog = doc.createElement("dialog");
     dialog.id = "github-dialog";
     dialog.innerHTML = '<form class="dlg"><h2>Connect GitHub</h2>' +
-      '<p>Submit reviews directly as nikokoren. Create a fine-grained token with <b>Issues: read and write</b> for ' +
-      '<code>map_of_the_day</code> and <code>postcard_of_the_day</code>.</p>' +
-      '<p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a GitHub token</a></p>' +
+      '<p>Submit reviews directly as nikokoren. The token must grant access to post comments.</p>' +
+      '<ol><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and select ' +
+      '<code>map_of_the_day</code> and <code>postcard_of_the_day</code>.</li>' +
+      '<li>Under <b>Permissions</b>, add <b>Issues</b> and select <b>Write</b> or <b>Read and write</b>.</li></ol>' +
+      '<p><b>Metadata</b> and <b>Public repositories</b> alone are read-only. Account verification does not check comment-writing permission.</p>' +
+      '<p><a href="https://github.com/settings/personal-access-tokens/new?name=Daily%20review%20handover&amp;target_name=nikokoren&amp;issues=write" target="_blank" rel="noopener noreferrer">Create a token with Issues write access</a></p>' +
       '<label>GitHub token <input id="github-token" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" style="width:100%;box-sizing:border-box"></label>' +
       '<p><label><input id="github-remember" type="checkbox"> Remember on this device</label><br><small>Choose this only on your own device. Otherwise the connection lasts for this tab.</small></p>' +
       '<p id="github-error" role="status" aria-live="polite"></p>' +
       '<div class="row"><button id="github-save" type="submit">Connect</button><button id="github-forget" type="button">Disconnect</button><button id="github-close" type="button">Close</button></div></form>';
     doc.body.appendChild(dialog);
     var input = doc.getElementById("github-token"), error = doc.getElementById("github-error"), save = doc.getElementById("github-save");
-    function label() { connection.textContent = client.token ? "GitHub connected" : "Connect GitHub"; }
+    function label() { connection.textContent = client.token ? "GitHub account connected" : "Connect GitHub"; }
     function text(message, record) {
       status.textContent = message + " ";
       if (record) {
@@ -263,7 +303,7 @@
         await client.connect(input.value, doc.getElementById("github-remember").checked);
         input.value = ""; label(); dialog.close();
         if (pending) { pending = false; await submit(); }
-        else { text("GitHub connected. Hand over decisions when your review is ready."); var latest = client.latest(); if (latest) check(latest); }
+        else { text("GitHub account verified. Hand over decisions when your review is ready."); var latest = client.latest(); if (latest) check(latest); }
       } catch (err) { input.value = ""; error.textContent = err.message; label(); }
       finally { save.disabled = false; }
     });

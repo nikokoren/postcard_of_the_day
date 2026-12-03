@@ -21,7 +21,7 @@ async function main(){
    const timeout=window.setTimeout.bind(window);
    window.setTimeout=(fn,ms,...args)=>timeout(fn,ms===10000?30:ms,...args);
   });
-  const page=await context.newPage(), errors=[], comments=[], posts=[];let login='nikokoren', failPost=false;
+  const page=await context.newPage(), errors=[], comments=[], posts=[];let login='nikokoren', failPost=false, deniedPost=false;
   page.on('pageerror',error=>errors.push(error.message));
   await context.route('**/*',async route=>{
    const request=route.request(), url=new URL(request.url());
@@ -37,6 +37,7 @@ async function main(){
     assert.equal(url.pathname,`/repos/nikokoren/${repo}/issues/1/comments`);
     if(request.method()==='POST'){
      assert.ok(!request.postData().includes(TOKEN));
+     if(deniedPost)return route.fulfill({status:403,headers,contentType:'application/json',body:JSON.stringify({message:'Resource not accessible by personal access token'})});
      if(failPost)return route.fulfill({status:503,headers,contentType:'application/json',body:'{}'});
      const body=request.postDataJSON().body, id=1000+posts.length;
      const match=/```queue\s*\n([\s\S]*?)\n```/.exec(body);assert.ok(match);
@@ -57,6 +58,9 @@ async function main(){
    await page.getByRole('button',{name:'Hand over decisions',exact:true}).click();
    if(name==='index.html'){
     await page.locator('#github-dialog').waitFor({state:'visible'});
+    const setup=new URL(await page.locator('#github-dialog a').getAttribute('href'));
+    assert.equal(setup.searchParams.get('issues'),'write');assert.equal(setup.searchParams.get('target_name'),'nikokoren');
+    assert.ok((await page.locator('#github-dialog').textContent()).includes('Only select repositories'));
     await page.locator('#github-token').fill(TOKEN);await page.locator('#github-remember').check();
     await page.getByRole('button',{name:'Connect and submit',exact:true}).click();
    }
@@ -71,6 +75,14 @@ async function main(){
    else assert.equal(posts.at(-1).reviewed_to,undefined,'curation advanced the dated review window');
    console.log(repo,name,'direct submission, confirmed save, retained decisions and duplicate protection passed');
   }
+  await page.locator('.card[data-veto="0"] .veto').first().click();deniedPost=true;
+  await page.getByRole('button',{name:'Hand over decisions',exact:true}).click();
+  await page.waitForFunction(()=>document.getElementById('handover-status').textContent.includes('Only select repositories'));
+  assert.ok(await page.getByRole('button',{name:'GitHub account connected',exact:true}).isVisible());
+  deniedPost=false;
+  await page.getByRole('button',{name:'Hand over decisions',exact:true}).click();
+  await page.waitForFunction(()=>document.getElementById('handover-status').textContent.startsWith('Saved.'));
+  console.log(repo,'permission refusal explains settings and retries without losing the account connection');
   // Failed requests must leave the local review and a recoverable journal.
   await page.locator('.card[data-veto="0"] .veto').first().click();failPost=true;
   const before=await page.evaluate(kind=>localStorage.getItem('queue:'+kind),kind);
@@ -80,7 +92,7 @@ async function main(){
   failPost=false;
   await page.getByRole('button',{name:'Retry submission',exact:true}).click();
   await page.waitForFunction(()=>document.getElementById('handover-status').textContent.startsWith('Saved.'));
-  await page.getByRole('button',{name:'GitHub connected',exact:true}).click();
+  await page.getByRole('button',{name:'GitHub account connected',exact:true}).click();
   await page.getByRole('button',{name:'Disconnect',exact:true}).click();
   assert.equal(await page.evaluate(()=>localStorage.getItem('daily-review:github-connection:v1')),null);
   await page.getByRole('button',{name:'Export',exact:true}).click();assert.ok((await page.locator('#out').inputValue()).startsWith('```queue\n'));

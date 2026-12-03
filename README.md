@@ -1004,3 +1004,14 @@ python3 -m unittest test_review_receipt test_review_recovery test_rebuild_review
 With Playwright and Chromium available, run `node test_handover_browser.cjs .`
 for the queue and curator browser flows. These tests mock GitHub's API and
 never create real review comments or use real credentials.
+
+
+If the token screen only offers read access, change **Repository access** from
+**Public repositories** to **Only select repositories** and select both daily
+repositories. Under Permissions, add **Issues**; the default **Metadata**
+permission is read-only and cannot grant comment access. Choose **Write** or
+**Read and write** for Issues (write includes read). The connection badge
+confirms account identity; GitHub checks repository write permissions when a
+review is submitted. The setup link now preselects Issues write access, but
+you must still select the two repositories. Refusals report GitHub's reason or
+rate-limit guidance, with credentials redacted and local decisions retained.
