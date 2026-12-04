@@ -1004,3 +1004,23 @@ python3 -m unittest test_review_receipt test_review_recovery test_rebuild_review
 With Playwright and Chromium available, run `node test_handover_browser.cjs .`
 for the queue and curator browser flows. These tests mock GitHub's API and
 never create real review comments or use real credentials.
+
+### Editing captions during review
+
+Every card on both review pages has **Edit caption**, including captions
+already rewritten. The editor shows the archive text, separate date, published
+caption, live preview and a 120-character counter. Save an edit locally, then
+use **Hand over decisions** to publish it with your votes; Export includes it
+too. **Discard local edit** restores the published caption. Edits survive
+reloads and are shared between the two pages in this browser. Saving locally
+is not publishing: the handover receipt confirms when GitHub has saved it.
+
+Manual captions are stored in `corrections.json` and take precedence over
+translation and pending automated rewrites. A changed archive source or newer
+caption rejects a stale submission before any decisions are saved: refresh,
+review the latest text and save the edit again. Replaying a saved edit is safe.
+The dedicated Graz feed continues to use source-language captions.
+
+Rewrite agents compare title dates with the separate displayed date and
+production year/range. They remove redundant production dates, retain dates
+that distinguish the subject/event/period, and preserve ambiguous dates.

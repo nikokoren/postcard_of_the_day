@@ -93,3 +93,22 @@ test('default connection survives same-tab navigation without remembering on the
  const next=new Client('postcard-of-the-day',{storage:f.store,sessionStorage:f.session,fetch:f.client.fetch,crypto:webcrypto});
  assert.equal(next.token,TOKEN);assert.equal(next.verified,false);next.disconnect();assert.equal(f.session.data.size,0);
 });
+
+test('caption-only edits are handed over after a prior rewrite and disappear from the delta when published',async()=>{
+ const f=fixture();await f.client.connect(TOKEN,false);
+ const previous={was:'Archive title 1900',title:'Previous rewrite',note:'Earlier rewrite'};
+ const edit={id:'one',was:'Archive title 1900',title:'Owner headline',previous};
+ const input={queue:'map-of-the-day',captions:[edit]};
+ const published={caption_sources:{one:{was:edit.was,previous}}};
+ const record=await f.client.submit(input,published);assert.equal(record.phase,'queued');
+ const sent=JSON.parse(/```queue\n([\s\S]*?)\n```/.exec(JSON.parse(f.posts()[0].options.body).body)[1]);
+ assert.deepEqual(sent.captions,[edit]);assert.equal(sent.reviewed_to,undefined);
+ published.caption_sources.one.previous={was:edit.was,title:edit.title,note:'Manual edit'};
+ assert.equal(pendingBlock(input,published),null);
+});
+
+test('captions published outside this page are acknowledged without resubmitting an old edit',()=>{
+ const edit={id:'elsewhere',was:'Source',title:'Saved title',previous:null};
+ assert.equal(pendingBlock({queue:'map-of-the-day',captions:[edit]},
+  {caption_sources:{},caption_corrections:{elsewhere:{was:'Source',title:'Saved title'}}}),null);
+});

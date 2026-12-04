@@ -33,6 +33,16 @@ def sources():
     return {str(entry["id"]): entry for entry in pool.get("maps", pool.get("entries", []))}
 
 
+def display_date(entry):
+    """The date displayed separately, with postmarks distinguished from print dates."""
+    if entry.get("pm"):
+        return "Posted {}".format(entry["pm"])
+    year, end = entry.get("y"), entry.get("y2")
+    if end and end != year:
+        return f"{year}–{end}"
+    return str(year or "")
+
+
 def outputs(**values):
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
@@ -61,9 +71,10 @@ def prepare(directory):
         if entry is None:
             continue
         cases.append({"id": str(entry["id"]), "was": entry["t"],
+                      "display_date": display_date(entry),
                       "shown": flag.get("shown") or "", "lang": flag.get("lang") or "",
                       "context": {key: entry[key] for key in
-                                  ("y", "pl", "p", "cn", "c", "pub", "col", "subj", "g", "d")
+                                  ("y", "y2", "pm", "pl", "p", "cn", "c", "pub", "col", "subj", "g", "d")
                                   if entry.get(key)}})
     kind = "map" if "maps" in load(ROOT / "pool.json") else "postcard"
     metadata = {"version": 1, "kind": kind, "pending": len(pending), "eligible": len(cases),

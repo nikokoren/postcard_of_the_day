@@ -19,7 +19,12 @@
     result.untranslate = (block.untranslate || []).filter(function (flag) {
       return !(baseline.flagged || []).includes(typeof flag === "string" ? flag : flag.id);
     }).sort(function (a,b) { return String(a.id || a).localeCompare(String(b.id || b)); });
-    if (!result.vetoed.length && !result.starred.length && !result.untranslate.length &&
+    result.captions = (block.captions || []).filter(function (edit) {
+      var source = (baseline.caption_sources || {})[edit.id];
+      var current = (baseline.caption_corrections || {})[edit.id] || (source && source.previous);
+      return !(current && current.was === edit.was && current.title === edit.title);
+    }).sort(function (a,b) { return a.id.localeCompare(b.id); });
+    if (!result.captions.length && !result.vetoed.length && !result.starred.length && !result.untranslate.length &&
         (!result.reviewed_to || result.reviewed_to <= (baseline.reviewed_to || ""))) return null;
     return result;
   }

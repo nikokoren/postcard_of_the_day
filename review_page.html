@@ -1,5 +1,6 @@
 <title>Review Queue</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{
   --paper:#e7e6e1; --card:#f7f6f3; --ink:#1a1c1a; --muted:#6e716a;
@@ -175,6 +176,9 @@ __HANDOVER_JS__
 (function(){
   var D = JSON.parse(document.getElementById("data").textContent);
   var L = D.labels || {};
+  var captionEditor = DailyReviewCaptionEditor.mount({data: D, changed: function(){
+    if (handover) handover.changed();
+  }});
   var veto = new Set(D.vetoed || []), flag = new Set(D.flagged || []),
       star = new Set(D.starred || []);
   var grid = document.getElementById("grid");
@@ -422,6 +426,7 @@ __HANDOVER_JS__
     el.querySelector(".star").addEventListener("click", function(){
       decide(star, "star", veto, "veto");
     });
+    captionEditor.attach(el, it);
     return el;
   }
 
@@ -497,6 +502,7 @@ __HANDOVER_JS__
                 shown: i.t||""};
       })
     };
+    block.captions = captionEditor.pending();
     return block;
   }
   var handover = DailyReviewHandover.mount({data: D, buildBlock: buildHandover});

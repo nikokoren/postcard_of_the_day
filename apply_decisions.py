@@ -35,6 +35,9 @@ import os
 import re
 import sys
 from datetime import date
+from pathlib import Path
+
+import review_caption_edits
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CURATION = os.path.join(HERE, "curation.json")
@@ -92,6 +95,21 @@ def main():
     if unknown:
         return fail("{} id(s) are not in the pool, e.g. {}; refusing the "
                     "whole block".format(len(unknown), ", ".join(unknown[:5])))
+
+    # Validate the entire caption batch before votes, flags or captions change.
+    corrections_path = Path(HERE) / "corrections.json"
+    try:
+        edits = block.get("captions", [])
+        additions = {}
+        if edits:
+            pool = json.loads(Path(POOL).read_text())
+            entries = {str(e["id"]): e for e in pool.get("maps", pool.get("entries", []))}
+            corrections = review_caption_edits.load_corrections(corrections_path)
+            additions = review_caption_edits.validate(edits, entries, corrections)
+        elif not isinstance(edits, list):
+            raise ValueError("captions must be a list")
+    except (ValueError, OSError) as error:
+        return fail(str(error))
 
     # How far the review now reaches. This only ever moves forward, but
     # a block that does not move it is still full of decisions: the
@@ -151,6 +169,10 @@ def main():
             json.dump(existing, fh, indent=1, sort_keys=True)
             fh.write("\n")
 
+    if additions:
+        corrections.update(additions)
+        corrections_path.write_text(json.dumps(corrections, ensure_ascii=False, indent=1) + "\n")
+
     # Say plainly whether this pass extended the reviewed window or sat
     # inside it, so a block that looks like it did nothing to the date
     # does not read as a block that did nothing at all.
@@ -163,6 +185,8 @@ def main():
               len(after_v), len(after_v - before_v),
               len(after_s), len(after_s - before_s),
               len(after_f), len(after_f - before_f), reach))
+    if additions:
+        print("{} owner-written caption(s) saved".format(len(additions)))
     return 0
 
 

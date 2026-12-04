@@ -116,6 +116,9 @@ __HANDOVER_JS__
 (function(){
   var D = JSON.parse(document.getElementById("data").textContent);
   var L = D.labels || {};
+  var captionEditor = DailyReviewCaptionEditor.mount({data: D, changed: function(){
+    if (handover) handover.changed();
+  }});
   var star = new Set(D.starred || []), veto = new Set(D.vetoed || []);
   var byId = {}; (D.items||[]).forEach(function(i){ byId[i.id] = i; });
 
@@ -219,6 +222,7 @@ __HANDOVER_JS__
     el.querySelector(".veto").addEventListener("click", function(){
       mark(veto, "veto", star, "star");
     });
+    captionEditor.attach(el, it);
     return el;
   }
 
@@ -297,6 +301,7 @@ __HANDOVER_JS__
       starred: Array.from(star).sort(),
       vetoed: Array.from(veto).sort()
     };
+    block.captions = captionEditor.pending();
     return block;
   }
   var handover = DailyReviewHandover.mount({data: D, buildBlock: buildHandover});
