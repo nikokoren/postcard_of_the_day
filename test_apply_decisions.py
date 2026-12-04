@@ -26,9 +26,10 @@ BASE = {"vetoed": ["a"], "untranslate": [], "reviewed_to": "2026-10-10"}
 
 def kind():
     """The queue name the script under test answers to."""
-    for line in open(SCRIPT):
-        if line.startswith("KIND"):
-            return line.split("=", 1)[1].strip().strip('"\'')
+    with open(SCRIPT) as source:
+        for line in source:
+            if line.startswith("KIND"):
+                return line.split("=", 1)[1].strip().strip('"\'')
     raise SystemExit("no KIND in " + SCRIPT)
 
 

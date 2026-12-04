@@ -58,6 +58,45 @@ def fail(why):
     return 1
 
 
+def apply_star_changes(block, curation, current_ids, after_v):
+    """Explicit versioned edits; legacy additive blocks cannot restore an unstar."""
+    before = set(map(str, curation.get("starred") or []))
+    revisions = dict(curation.get("star_revisions") or {})
+    after = (before | {str(i) for i in (block.get("starred") or [])
+                       if str(i) not in revisions}) - after_v
+    changes = block.get("star_changes", [])
+    if not isinstance(changes, list):
+        raise ValueError("star_changes must be a list")
+    seen = set()
+    for change in changes:
+        if not isinstance(change, dict) or set(change) != {"id", "starred", "previous"}:
+            raise ValueError("each star change needs id, starred and previous")
+        item, target, previous = change["id"], change["starred"], change["previous"]
+        if (not isinstance(item, str) or not item or type(target) is not bool
+                or type(previous) is not int or previous < 0 or previous >= 2**53 - 1):
+            raise ValueError("invalid star change id, state or revision")
+        if item in seen:
+            raise ValueError("duplicate star change id")
+        seen.add(item)
+        if item not in current_ids and (target or item not in before | set(revisions)):
+            raise ValueError(f"star change {item}: item is not in the pool")
+        current_revision = revisions.get(item, 0)
+        if previous != current_revision:
+            if target == (item in before):
+                continue  # An already-applied review is safe to replay.
+            raise ValueError(f"star change {item}: a newer decision was saved; refresh the page")
+        if target and item not in after_v:
+            after.add(item)
+        else:
+            after.discard(item)
+        revisions[item] = current_revision + 1
+    # Old clients can still veto a starred item. Record that removal too,
+    # so an old star snapshot cannot later claim it as a new decision.
+    for item in (before & after_v) - seen:
+        revisions[item] = revisions.get(item, 0) + 1
+    return after, revisions
+
+
 def main():
     body = sys.stdin.read()
     found = BLOCK.search(body)
@@ -111,6 +150,12 @@ def main():
     except (ValueError, OSError) as error:
         return fail(str(error))
 
+    after_v = before_v | set(vetoed)
+    try:
+        after_s, star_revisions = apply_star_changes(block, curation, pool_ids(), after_v)
+    except ValueError as error:
+        return fail(str(error))
+
     # How far the review now reaches. This only ever moves forward, but
     # a block that does not move it is still full of decisions: the
     # queue window is a week or a fortnight wide and slides daily, so a
@@ -125,23 +170,20 @@ def main():
     now_to = block.get("reviewed_to") or block.get("to") or ""
     reviewed_to = max(was_to, now_to) if (was_to and now_to) else (now_to or was_to)
 
-    after_v = before_v | set(vetoed)
     after_f = before_f | set(flag_ids)
-    # A veto outranks a star: the two can only disagree if somebody
-    # changed their mind, and the later judgement is the one that says
-    # keep it out.
-    after_s = (before_s | set(starred)) - after_v
-
     curation["vetoed"] = sorted(after_v)
     curation["untranslate"] = sorted(after_f)
     curation["starred"] = sorted(after_s)
+    if star_revisions:
+        curation["star_revisions"] = star_revisions
     if reviewed_to:
         curation["reviewed_to"] = reviewed_to
     with open(CURATION, "w") as fh:
         json.dump({"vetoed": curation["vetoed"],
                    "untranslate": curation["untranslate"],
                    "starred": curation["starred"],
-                   "reviewed_to": curation.get("reviewed_to")},
+                   "reviewed_to": curation.get("reviewed_to"),
+                   **({"star_revisions": star_revisions} if star_revisions else {})},
                   fh, indent=1)
         fh.write("\n")
 
@@ -185,6 +227,8 @@ def main():
               len(after_v), len(after_v - before_v),
               len(after_s), len(after_s - before_s),
               len(after_f), len(after_f - before_f), reach))
+    if before_s - after_s:
+        print("{} star(s) removed".format(len(before_s - after_s)))
     if additions:
         print("{} owner-written caption(s) saved".format(len(additions)))
     return 0

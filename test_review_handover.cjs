@@ -112,3 +112,15 @@ test('captions published outside this page are acknowledged without resubmitting
  assert.equal(pendingBlock({queue:'map-of-the-day',captions:[edit]},
   {caption_sources:{},caption_corrections:{elsewhere:{was:'Source',title:'Saved title'}}}),null);
 });
+
+test('star removal alone is submitted and newer saved revisions suppress stale edits',async()=>{
+ const f=fixture();await f.client.connect(TOKEN,false);
+ const edit={id:'havana',starred:false,previous:0};
+ const input={queue:'map-of-the-day',starred:[],star_changes:[edit]};
+ const saved={starred:['havana'],star_revisions:{}};
+ assert.deepEqual(pendingBlock(input,saved).star_changes,[edit]);
+ assert.equal((await f.client.submit(input,saved)).phase,'queued');
+ assert.ok(f.posts()[0].options.body.includes('star_changes'));
+ assert.equal(pendingBlock(input,{starred:[],star_revisions:{havana:1}}),null);
+ assert.equal(pendingBlock({queue:'map-of-the-day',starred:['havana']},{starred:[],star_revisions:{havana:1}}),null);
+});

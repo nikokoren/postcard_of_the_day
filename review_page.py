@@ -75,7 +75,9 @@ def render_shell(shell, payload):
         handover = source.read()
     with open(os.path.join(HERE, "review_caption_editor.js")) as source:
         editor = source.read()
-    return shell.replace("__HANDOVER_JS__", handover + "\n" + editor).replace("__DATA__", payload)
+    with open(os.path.join(HERE, "review_stars.js")) as source:
+        stars = source.read()
+    return shell.replace("__HANDOVER_JS__", handover + "\n" + editor + "\n" + stars).replace("__DATA__", payload)
 
 
 def caption_corrections():
@@ -129,6 +131,7 @@ def draw_curate(curation, kind):
     # The decisions already handed over, so the page can leave out what
     # was judged in an earlier pass instead of asking again.
     data["starred"] = sorted(curation.get("starred") or [])
+    data["star_revisions"] = curation.get("star_revisions") or {}
     data["vetoed"] = sorted(curation.get("vetoed") or [])
     data["labels"] = kind
     data["caption_sources"] = caption_sources(data.get("items") or [])
@@ -212,6 +215,7 @@ def main():
         "vetoed": sorted(curation.get("vetoed") or []),
         "flagged": sorted(curation.get("untranslate") or []),
         "starred": sorted(curation.get("starred") or []),
+        "star_revisions": curation.get("star_revisions") or {},
         "progress": review.get("progress") or {},
         "star_min": review.get("star_min") or 0,
         "labels": kind,

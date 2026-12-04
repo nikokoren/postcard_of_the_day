@@ -146,6 +146,16 @@ __HANDOVER_JS__
     if (handover) handover.changed();
   }
 
+  var starSync = DailyReviewStars.create(D, star, localStorage);
+  var starStatus = document.createElement("p");
+  starStatus.className = "status"; starStatus.id = "star-sync-status";
+  starStatus.setAttribute("role", "status"); document.querySelector("header").appendChild(starStatus);
+  window.addEventListener("storage", function(event){
+    if (event.key === starSync.key || event.key === null) {
+      starSync.refresh(); render(); if (handover) handover.changed();
+    }
+  });
+
   // How many of this cell's offered cards are starred now, which is what
   // turns the counter into something a person can finish.
   function given(cell){
@@ -156,6 +166,7 @@ __HANDOVER_JS__
   function cleared(cell){ return given(cell) >= cell.need; }
 
   function counts(){
+    starStatus.textContent = starSync.message();
     put("nstar", star.size); put("nveto", veto.size);
     put("nclear", (D.cells||[]).filter(cleared).length);
     (D.cells||[]).forEach(function(cell){
@@ -203,6 +214,12 @@ __HANDOVER_JS__
     el.querySelector(".suggestion").textContent =
       suggestion.action === "highlight" ? "Suggested highlight · " + suggestion.reason :
       suggestion.action === "avoid" ? "Usually skipped · " + suggestion.reason : "";
+    function showStar(){
+      var button = el.querySelector(".star");
+      button.textContent = star.has(it.id) ? "Unstar" : "Star";
+      button.setAttribute("aria-pressed", star.has(it.id) ? "true" : "false");
+    }
+    showStar();
     function mark(set, name, other, othername){
       // A star and a veto are opposite answers, so taking one clears the
       // other rather than leaving the card claiming both. The applier
@@ -210,11 +227,13 @@ __HANDOVER_JS__
       // kept and dropped at once is a card you cannot read.
       if (!set.has(it.id) && other.has(it.id)) {
         other.delete(it.id);
+        if (other === star) starSync.record(it.id, false);
         el.setAttribute("data-" + othername, "0");
       }
       if (set.has(it.id)) set.delete(it.id); else set.add(it.id);
+      if (set === star) starSync.record(it.id, star.has(it.id));
       el.setAttribute("data-" + name, set.has(it.id)?"1":"0");
-      counts(); remember();
+      showStar(); counts(); remember();
     }
     function starIt(){ mark(star, "star", veto, "veto"); }
     el.querySelector(".shot").addEventListener("click", starIt);
@@ -301,6 +320,7 @@ __HANDOVER_JS__
       starred: Array.from(star).sort(),
       vetoed: Array.from(veto).sort()
     };
+    block.star_changes = starSync.changes();
     block.captions = captionEditor.pending();
     return block;
   }
