@@ -19,7 +19,18 @@ the panel. Do not merely reproduce the archive's punctuation in English.
 - Remove catalogue numbers, series boilerplate, duplicate bilingual text,
   all-caps shouting, trailing catalogue separators, and publisher/imprint
   details that belong in the credit. The year and attribution already have
-  their own fields. Keep a date when it identifies the depicted event.
+  their own fields.
+- Compare every date in the title with the separate displayed date and the
+  catalogue's production/publication year (or range). Remove a date that
+  merely repeats when the item was made. A different date usually describes
+  the subject, event or historical period: retain it when supported by the
+  source. For example, a map published in 1900 showing Europe in 1815 keeps
+  `1815`; an ordinary view labelled `Paris, 1900` made in 1900 becomes
+  `Paris`. Keep a meaningful event date even when it happens to match the
+  production year. A matching number alone is not proof of redundancy.
+  Do not remove dates from proper names or erase uncertainty such as `circa`.
+  If the date's role is unclear, preserve it and explain the uncertainty in
+  the note rather than guessing.
 - Do not repeat the place twice or append the country just to fill space.
   A generic `View of` may be omitted; keep meaningful directions or viewpoints.
 - Preserve historical names, uncertainty, and what the source actually says.

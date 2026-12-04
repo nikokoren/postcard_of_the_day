@@ -37,6 +37,7 @@ def run(block, curation=None, raw=None):
     tmp = tempfile.mkdtemp()
     try:
         shutil.copy(SCRIPT, tmp)
+        shutil.copy(os.path.join(HERE, "review_caption_edits.py"), tmp)
         with open(os.path.join(tmp, "pool.json"), "w") as fh:
             json.dump({"maps": [{"id": i} for i in IDS]}, fh)
         with open(os.path.join(tmp, "curation.json"), "w") as fh:

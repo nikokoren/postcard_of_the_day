@@ -150,7 +150,7 @@ class SnapshotTest(unittest.TestCase):
         (self.root / ".github/caption-rewrite-prompt.md").write_text("Return scoped JSON")
         (self.root / "CAPTION_STYLE.md").write_text("Use a concise English headline")
         for name, value in {
-                "pool.json": {"entries": [{"id": "new", "t": "Source caption"},
+                "pool.json": {"entries": [{"id": "new", "t": "Source caption", "y": 1900, "y2": 1905, "pm": "1906-04-03"},
                                             {"id": "second", "t": "Another caption"}]},
                 "corrections.json": {},
                 "flagged_text.json": [{"id": "new", "source": "Old truncated source…"},
@@ -190,6 +190,10 @@ class SnapshotTest(unittest.TestCase):
     def test_snapshot_uses_full_current_source_and_reports_removed_flags(self):
         data = writers.load(self.directory / "pending.json")
         self.assertEqual(data[0]["was"], "Source caption")
+        self.assertEqual(data[0]["display_date"], "Posted 1906-04-03")
+        self.assertEqual(data[0]["context"]["y"], 1900)
+        self.assertEqual(data[0]["context"]["y2"], 1905)
+        self.assertEqual(data[0]["context"]["pm"], "1906-04-03")
         self.assertEqual(len(data), 2)
         self.assertEqual(writers.load(self.directory / "meta.json")["pending"], 3)
         self.assertIn("Use a concise English headline", (self.directory / "prompt.md").read_text())

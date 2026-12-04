@@ -73,6 +73,12 @@ builtins.__import__ = without_images
                 "vetoed": [banned], "starred": [], "untranslate": [fixed]}))
             (tmp / "corrections.json").write_text(json.dumps({fixed: {
                 "was": source, "title": "A corrected headline", "note": "Editorial fix"}}))
+            previous = json.loads((tmp / "corrections.json").read_text())[fixed]
+            imported = subprocess.run([sys.executable, "apply_decisions.py"], cwd=tmp, env=env,
+                input=json.dumps({"queue": "map-of-the-day" if is_map else "postcard-of-the-day",
+                    "captions": [{"id": fixed, "was": source, "title": "Owner revised headline",
+                                  "previous": previous}]}), capture_output=True, text=True)
+            self.assertEqual(imported.returncode, 0, imported.stdout + imported.stderr)
             # Keep a previous measurement only when it names the same image.
             if is_map:
                 thin = initial["items"][2]["id"]
@@ -86,7 +92,7 @@ builtins.__import__ = without_images
             manifest = json.loads((tmp / "review.json").read_text())
             rows = {row["id"]: row for row in manifest["items"]}
             self.assertNotIn(banned, rows)
-            self.assertEqual(rows[fixed]["title"], "A corrected headline")
+            self.assertEqual(rows[fixed]["title"], "Owner revised headline")
             self.assertTrue(rows[fixed]["fixed"])
             if is_map:
                 self.assertEqual(rows[fixed]["density"], 1234)
@@ -100,7 +106,9 @@ builtins.__import__ = without_images
             self.assertIn(fixed, page["flagged"])
             page_rows = {row["id"]: row for row in page["items"]}
             self.assertNotIn(banned, page_rows)
-            self.assertEqual(page_rows[fixed]["t"], "A corrected headline")
+            self.assertEqual(page_rows[fixed]["t"], "Owner revised headline")
+            self.assertEqual(page["caption_sources"][fixed]["was"], source)
+            self.assertEqual(page["caption_sources"][fixed]["previous"]["title"], "Owner revised headline")
             self.assertTrue(page_rows[fixed]["fx"])
             for filename in ("curate.json", "docs/curate.html"):
                 data = (json.loads((tmp / filename).read_text())

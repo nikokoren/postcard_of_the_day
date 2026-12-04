@@ -73,7 +73,30 @@ def embedded_json(value):
 def render_shell(shell, payload):
     with open(os.path.join(HERE, "review_handover.js")) as source:
         handover = source.read()
-    return shell.replace("__HANDOVER_JS__", handover).replace("__DATA__", payload)
+    with open(os.path.join(HERE, "review_caption_editor.js")) as source:
+        editor = source.read()
+    return shell.replace("__HANDOVER_JS__", handover + "\n" + editor).replace("__DATA__", payload)
+
+
+def caption_corrections():
+    """Acknowledge saved drafts even when their card is on the other page."""
+    with open(os.path.join(HERE, "corrections.json")) as source:
+        fixes = json.load(source)
+    return {item: {"was": fix.get("was"), "title": fix.get("title")}
+            for item, fix in fixes.items()}
+
+
+def caption_sources(items):
+    """Exact archive source and correction version for optimistic manual edits."""
+    from pathlib import Path
+    pool = json.loads((Path(HERE) / "pool.json").read_text())
+    corrections = json.loads((Path(HERE) / "corrections.json").read_text())
+    ids = {str(item["id"]) for item in items}
+    return {str(entry["id"]): {"was": entry.get("t", ""),
+            "previous": corrections.get(str(entry["id"])),
+            "year": str(entry.get("y") or "")}
+            for entry in pool.get("maps", pool.get("entries", []))
+            if str(entry["id"]) in ids}
 
 
 def seen_before():
@@ -108,6 +131,8 @@ def draw_curate(curation, kind):
     data["starred"] = sorted(curation.get("starred") or [])
     data["vetoed"] = sorted(curation.get("vetoed") or [])
     data["labels"] = kind
+    data["caption_sources"] = caption_sources(data.get("items") or [])
+    data["caption_corrections"] = caption_corrections()
     try:
         with open(os.path.join(HERE, "curate_page.html")) as fh:
             shell = fh.read()
@@ -191,6 +216,8 @@ def main():
         "star_min": review.get("star_min") or 0,
         "labels": kind,
         "items": slim,
+        "caption_sources": caption_sources(items),
+        "caption_corrections": caption_corrections(),
     })
 
     with open(os.path.join(HERE, "review_page.html")) as fh:

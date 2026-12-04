@@ -150,7 +150,8 @@ jobs:
             echo "Applied: $(cat summary.txt)"
             echo
             echo "The feed and review pages are rebuilt and pushed. Anything vetoed is out of"
-            echo "the schedule; anything flagged now shows the archive's own"
+            echo "the schedule; owner-written captions replace the published text."
+            echo "Flags without a replacement show the archive's own"
             echo "words instead of the translation."
           } > reply.md
 
