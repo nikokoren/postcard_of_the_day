@@ -15,7 +15,11 @@
     });
     var banned = new Set(block.vetoed || []);
     result.vetoed = (block.vetoed || []).filter(function (id) { return !(baseline.vetoed || []).includes(id); }).sort();
-    result.starred = (block.starred || []).filter(function (id) { return !banned.has(id) && !(baseline.starred || []).includes(id); }).sort();
+    result.starred = (block.starred || []).filter(function (id) { return !banned.has(id) && !Object.hasOwn(baseline.star_revisions || {}, id) && !(baseline.starred || []).includes(id); }).sort();
+    result.star_changes = (block.star_changes || []).filter(function (change) {
+      var revision = (baseline.star_revisions || {})[change.id] || 0;
+      return change.previous >= revision;
+    }).sort(function (a,b) { return a.id.localeCompare(b.id); });
     result.untranslate = (block.untranslate || []).filter(function (flag) {
       return !(baseline.flagged || []).includes(typeof flag === "string" ? flag : flag.id);
     }).sort(function (a,b) { return String(a.id || a).localeCompare(String(b.id || b)); });
@@ -24,7 +28,7 @@
       var current = (baseline.caption_corrections || {})[edit.id] || (source && source.previous);
       return !(current && current.was === edit.was && current.title === edit.title);
     }).sort(function (a,b) { return a.id.localeCompare(b.id); });
-    if (!result.captions.length && !result.vetoed.length && !result.starred.length && !result.untranslate.length &&
+    if (!result.star_changes.length && !result.captions.length && !result.vetoed.length && !result.starred.length && !result.untranslate.length &&
         (!result.reviewed_to || result.reviewed_to <= (baseline.reviewed_to || ""))) return null;
     return result;
   }

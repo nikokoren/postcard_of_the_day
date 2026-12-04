@@ -1024,3 +1024,15 @@ The dedicated Graz feed continues to use source-language captions.
 Rewrite agents compare title dates with the separate displayed date and
 production year/range. They remove redundant production dates, retain dates
 that distinguish the subject/event/period, and preserve ambiguous dates.
+
+### Stars can be removed and added again
+
+Star toggles are explicit decisions, including **unstar**. Both review pages
+retain and share these changes in this browser. Hand over decisions (or Export)
+includes them even when there are no new stars or other votes.
+
+Each saved star decision has a revision. Newer published decisions outrank
+older browser snapshots and legacy review blocks, so a saved unstar stays off.
+Replaying a review is safe. A conflicting stale submission is rejected before
+anything is saved; reload to see the current state and click Star again if you
+want to change it. Unstarring removes highlight status; it does not veto an image.

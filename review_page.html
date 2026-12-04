@@ -222,6 +222,16 @@ __HANDOVER_JS__
     if (handover) handover.changed();
   }
 
+  var starSync = DailyReviewStars.create(D, star, localStorage);
+  var starStatus = document.createElement("p");
+  starStatus.className = "status"; starStatus.id = "star-sync-status";
+  starStatus.setAttribute("role", "status"); document.querySelector("header").appendChild(starStatus);
+  window.addEventListener("storage", function(event){
+    if (event.key === starSync.key || event.key === null) {
+      starSync.refresh(); render(); if (handover) handover.changed();
+    }
+  });
+
   document.title = L.title || "Review Queue";
   put("h1", L.title || "Review Queue");
   put("nounlabel", L.nouns || "items");
@@ -301,6 +311,7 @@ __HANDOVER_JS__
   }
 
   function counts(){
+    starStatus.textContent = starSync.message();
     put("nveto", veto.size); put("nflag", flag.size); put("nstar", star.size);
     // Flags with no caption written for them yet -- the only one of
     // these counts that says how much is left to do.
@@ -404,10 +415,18 @@ __HANDOVER_JS__
     }
     el.querySelector(".meta").appendChild(fixline);
     showFix();
+    function showStar(){
+      var button = el.querySelector(".star");
+      button.textContent = star.has(it.id) ? "Unstar" : "Star";
+      button.setAttribute("aria-pressed", star.has(it.id) ? "true" : "false");
+    }
+    showStar();
     function mark(set, name){
       if (set.has(it.id)) set.delete(it.id); else set.add(it.id);
+      if (set === star) starSync.record(it.id, star.has(it.id));
       el.setAttribute("data-" + name, set.has(it.id) ? "1":"0");
       if (set === flag) showFix();
+      showStar();
     }
     function toggle(set, name){ mark(set, name); counts(); remember(); }
     // A veto and a star are opposite answers to the same question, so
@@ -502,6 +521,7 @@ __HANDOVER_JS__
                 shown: i.t||""};
       })
     };
+    block.star_changes = starSync.changes();
     block.captions = captionEditor.pending();
     return block;
   }
