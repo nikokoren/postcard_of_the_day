@@ -4,14 +4,15 @@ const {webcrypto} = require('node:crypto');
 const {Client,pendingBlock} = require('./review_handover.js');
 const TOKEN='github_pat_fixture_credentials_only';
 function storage() {const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),data};}
-function response(data,status=200) {return {ok:status<300,status,json:async()=>data};}
+function response(data,status=200,headers={}) {return {ok:status<300,status,json:async()=>data,
+ headers:{get:name=>{const key=Object.keys(headers).find(k=>k.toLowerCase()===name.toLowerCase());return key===undefined?null:String(headers[key]);}}};}
 function fixture(kind='map-of-the-day') {
- const store=storage(), session=storage(), calls=[], comments=[];let postError=0,lost=false,login='nikokoren';
+ const store=storage(), session=storage(), calls=[], comments=[];let postError=0,errorBody={},errorHeaders={},lost=false,login='nikokoren';
  const api=async(url,options)=>{
   calls.push({url,options});
   if(url.endsWith('/user'))return response({login});
   if(options.method==='POST'){
-   if(postError)return response({},postError);
+   if(postError)return response(errorBody,postError,errorHeaders);
    const comment={id:123,user:{login:'nikokoren'},body:JSON.parse(options.body).body};comments.push(comment);
    if(lost){lost=false;throw new Error('network with '+TOKEN);}
    return response(comment,201);
@@ -19,7 +20,7 @@ function fixture(kind='map-of-the-day') {
   return response(comments);
  };
  const client=new Client(kind,{storage:store,sessionStorage:session,fetch:api,crypto:webcrypto,clock:()=>new Date('2026-12-02T18:00:00Z')});
- return {client,store,session,calls,comments,setError:n=>postError=n,setLost:()=>lost=true,setLogin:l=>login=l,posts:()=>calls.filter(c=>c.options.method==='POST')};
+ return {client,store,session,calls,comments,setError:(n,body={},headers={})=>{postError=n;errorBody=body;errorHeaders=headers;},setLost:()=>lost=true,setLogin:l=>login=l,posts:()=>calls.filter(c=>c.options.method==='POST')};
 }
 const block=()=>({queue:'map-of-the-day',from:'2026-12-05',to:'2026-12-18',reviewed_to:'2026-12-18',vetoed:['old','new-veto'],starred:['old-star','new-star','new-veto'],untranslate:[{id:'flag',source:'Text',shown:'Words'}]});
 const baseline=()=>({vetoed:['old'],starred:['old-star'],flagged:[],reviewed_to:'2026-12-17'});
@@ -92,4 +93,26 @@ test('default connection survives same-tab navigation without remembering on the
  const f=fixture();await f.client.connect(TOKEN,false);assert.equal(f.store.data.size,0);
  const next=new Client('postcard-of-the-day',{storage:f.store,sessionStorage:f.session,fetch:f.client.fetch,crypto:webcrypto});
  assert.equal(next.token,TOKEN);assert.equal(next.verified,false);next.disconnect();assert.equal(f.session.data.size,0);
+});
+
+test('token permission refusals explain selected repositories and the separate Issues permission',async()=>{
+ const f=fixture();await f.client.connect(TOKEN,false);
+ f.setError(403,{message:'Resource not accessible by personal access token'},{'X-GitHub-Request-Id':'ABCD:1234'});
+ await assert.rejects(f.client.submit(block(),baseline()),error=>error.code==='permissions'&&error.message.includes('Only select repositories')&&error.message.includes('Metadata')&&error.message.includes('Issues read/write')&&error.message.includes('ABCD:1234'));
+ assert.equal(f.client.latest().phase,'rejected');assert.equal(f.client.token,TOKEN);
+});
+test('primary and secondary limits are not reported as missing write permissions',async()=>{
+ for(const [status,body,headers] of [[403,{message:'API rate limit exceeded'},{'X-RateLimit-Remaining':'0'}],[403,{message:'You have exceeded a secondary rate limit'},{}],[429,{}, {'Retry-After':'60'}]]){
+  const f=fixture();await f.client.connect(TOKEN,false);f.setError(status,body,headers);
+  await assert.rejects(f.client.submit(block(),baseline()),error=>error.code==='rate_limit'&&!error.message.includes('Issues read/write'));
+  assert.equal(f.client.latest().phase,'rejected');
+ }
+});
+test('locked issues are distinguished from token permissions',async()=>{
+ const f=fixture();await f.client.connect(TOKEN,false);f.setError(403,{message:'This issue is locked'});
+ await assert.rejects(f.client.submit(block(),baseline()),error=>error.code==='locked'&&error.message.includes('Unlock'));
+});
+test('unclassified GitHub reasons are rendered without credential values',async()=>{
+ const f=fixture();await f.client.connect(TOKEN,false);f.setError(403,{message:'Denied credential '+TOKEN+' and ghp_otherfixturecredential'});
+ await assert.rejects(f.client.submit(block(),baseline()),error=>error.code==='forbidden'&&error.message.includes('credential redacted')&&!error.message.includes(TOKEN)&&!error.message.includes('ghp_otherfixturecredential'));
 });
