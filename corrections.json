@@ -4053,5 +4053,105 @@
   "note": "Rendered the arrival as ‘reaches’ and retained the Dutch names of the person and church, the city, and the full event date.",
   "title": "Delft. Hendrik van Mecklenburg-Schwerin’s funeral procession reaches the Nieuwe Kerk, 11 July 1934",
   "was": "De aankomst voor de Nieuwe Kerk van de begrafenisstoet van Hendrik van Mecklenburg-Schwerin te Delft op 11 juli 1934"
+ },
+ "dc:commonwealth:7h14d883d": {
+  "note": "Used the established English name for the sanctuary. The Greek calls Nike ‘Wingless Victory,’ an epithet associated with this temple.",
+  "title": "Temple of Athena Nike",
+  "was": "Ναός Άπτέρου Νίκης"
+ },
+ "dc:commonwealth:q811p601g": {
+  "note": "Used the English place name Ephesus and the established archaeological term Prytaneion. Kept St. Paul’s Prison as the site name given on the card.",
+  "title": "Ephesus. The Prytaneion and St. Paul’s Prison",
+  "was": "Ephèse. Le Prytannie et prison de St. Paul"
+ },
+ "dc:commonwealth:x346g022t": {
+  "note": "Led with Lahore, using the supplied spelling correction, and dropped the abbreviated country label. Kept the gateway as the specific subject.",
+  "title": "Lahore. Gateway of the Wazir Khan Mosque",
+  "was": "Gateway of Wazir Khan Mosque, Lahone [Lahore], Pak"
+ },
+ "dc:commonwealth:x346g0607": {
+  "note": "Translated ‘La Catedral’ and used Panama City from the catalogue’s place field. Removed the abbreviated Republic of Panama label.",
+  "title": "Panama City. The cathedral",
+  "was": "La Catedral - Panama, R. de P"
+ },
+ "dc:commonwealth:x346g5633": {
+  "note": "Read ‘et la bahia’ as the Spanish ‘en la bahía’ and rendered the scene as ‘sunset over the bay.’ Dropped the abbreviated country label.",
+  "title": "Santa Marta. Sunset over the bay",
+  "was": "Atardecer et la bahia, Santa Marta, Col"
+ },
+ "loc:2018690382": {
+  "note": "Used plain Roman spellings for the reserve and rock names. Translated ‘zapovednik’ as ‘nature reserve’ and ‘kamenʹ’ as ‘rock,’ preserving the rock’s proper name.",
+  "title": "Krasnoyarsk Stolby Nature Reserve. Korolevskaya Kalitka rock",
+  "was": "Krasnoi︠a︡rskiĭ zapovednik \"Stolby\". Kamenʹ \"Korolevskai︠a︡ kalitka\""
+ },
+ "loc:2020760482": {
+  "note": "Used the established spelling Dire Dawa and translated ‘mercato indigeno’ as ‘local market.’ Omitted A.O.I., the abbreviated Italian East Africa heading.",
+  "title": "Dire Dawa. Local market",
+  "was": "A.O.I. - DIRE DAUA - Mercato indigeno"
+ },
+ "loc:2020761392": {
+  "note": "Used the established English spelling Mogadishu, translated the building name as ‘Government Palace,’ and normalized the capitalization.",
+  "title": "Mogadishu. Government Palace",
+  "was": "Mogadiscio- Palazzo DEL Governo"
+ },
+ "loc:2025663923": {
+  "note": "Removed the series number and recast the three views as a list. Kept Louisiana Avenue with the Hancock statue and used the standard spelling of Samuel F. Du Pont’s name.",
+  "title": "Washington. General Hancock statue and Louisiana Avenue, the White House, and the Samuel F. Du Pont statue",
+  "was": "Washington. 2. General Hancock Statue and Louisiana Avenue; White House; Samuel F. Dupont Statue"
+ },
+ "loc:2025674768": {
+  "note": "Removed the series number, expanded ‘Gen.,’ and used a single list that keeps Fairmount attached to the sunken garden.",
+  "title": "Philadelphia. The post office, General Meade’s statue, and the sunken garden at Fairmount",
+  "was": "Philadelphia 8; Post Office; Gen. Meade's Statue; Sunken Garden, Fairmount"
+ },
+ "loc:2025702798": {
+  "note": "Used the English name Algiers, preserved the French street name, and incorporated the Casbah into the phrase in place of the incomplete parenthesis.",
+  "title": "Algiers. Rue Sidi-Abdallah in the Casbah",
+  "was": "Alger. Rue Sidi-Abdallah (Casbah"
+ },
+ "loc:2025706762": {
+  "note": "Read ‘Mattre-Autel’ as ‘maître-autel’ and consolidated the bilingual text. Kept the 18th century because it dates the altar, while 1864 is the separate catalogue date.",
+  "title": "Amiens Cathedral’s 18th-century high altar",
+  "was": "Cathedrale d'Amiens. Le Mattre-Autel (XVIIIe s.), The high-altar (XVIIIth cy"
+ },
+ "loc:2025707917": {
+  "note": "Preserved Le Ciel as the venue name, translated ‘Choeur des Seraphins’ as ‘Choir of the Seraphim,’ and led with the district and city.",
+  "title": "Montmartre, Paris. The Choir of the Seraphim at Le Ciel",
+  "was": "Le Ciel - Paris-Montmartre. Choeur des Seraphins"
+ },
+ "loc:2025708542": {
+  "note": "Kept both church names and the specific viewpoint. Shortened the French ‘view taken from’ construction to ‘from.’",
+  "title": "Paris. Notre-Dame from the church of Saint-Julien-le-Pauvre",
+  "was": "Paris. Vue de Notre-Dame prise de l'Eglise Saint-Julien-le-Pauvre"
+ },
+ "loc:2025709760": {
+  "note": "Preserved the Hotel Adlon viewpoint and all three background landmarks. Translated ‘Siegessaule’ as ‘Victory Column’ and kept the other site names.",
+  "title": "Berlin. Pariser Platz from the Hotel Adlon, with the Tiergarten, Victory Column, and Reichstag in the background",
+  "was": "Berlin. Blick vom Hotel Adlon auf den Pariser Platz,im Hintergrund Tiergarten, Siegessaule, Reichstag"
+ },
+ "loc:2025711350": {
+  "note": "Used the established name Marina Piccola, kept the Faraglioni by name, and translated ‘Semaforo’ in its historical sense of a signal station.",
+  "title": "Capri. Marina Piccola, the Faraglioni, and the signal station",
+  "was": "Capri. Piccola Marina, Faraglioni e Semaforo"
+ },
+ "loc:2025714695": {
+  "note": "Translated the singular Polish ‘Strój Podhalański’ and retained its regional specificity. Removed the duplicate English wording and its bracketed spelling correction.",
+  "title": "Traditional folk costume of Poland’s Podhale region",
+  "was": "Stroj Podhalanski. Polish Folk Coustumes [i.e. Costumes"
+ },
+ "loc:2025715241": {
+  "note": "Combined the catalogue fragments into one caption and preserved the Gaelic slogan as supplied. Omitted the parenthetical aside about the loch’s proximity to the chief’s seat.",
+  "title": "Coat of arms with a whortleberry badge and the slogan “Loch na moidh”",
+  "was": "Badge: Whortleberry. Slogan: (\"Loch na moidh\" Lake near seat of Chief.) Arms"
+ },
+ "loc:2025715573": {
+  "note": "Translated ‘pareja’ as a single couple and ‘traje antiguo’ as ‘traditional dress.’ Kept ‘Claue’ as supplied because the caption leaves the term unexplained, and omitted the broader Balearic Islands label.",
+  "title": "Ibiza. A couple in traditional dress, the woman wearing the classic “Claue”",
+  "was": "Ibiza. Baleares. Pareja con el traje antiguo. Ella con el clasico \"Claue\""
+ },
+ "onb:AK083_303": {
+  "note": "Preserved Avenida Central as the historical street name and used a period to separate it from the city.",
+  "title": "Rio de Janeiro. Avenida Central",
+  "was": "Rio de Janeiro, Avenida Central"
  }
 }
