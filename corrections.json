@@ -485,9 +485,9 @@
   "was": "UN'OPERA DEI NOSTRI SOLDATI DAVANTI AD ADUA, Testa del Duce in muratura, alta m. 4,80"
  },
  "loc:2020760284": {
-  "note": "Italian; 'Littorina' is the Italian railcar (a make of diesel railcar), not a place. Massaua is Massawa, Asmara the city.",
-  "title": "ERITREA COLONY - Railcar on the Massawa-Asmara line",
-  "was": "COLONIA ERITREA - Littorna sulla linea Massaua Asmara"
+  "was": "COLONIA ERITREA - Littorna sulla linea Massaua Asmara",
+  "title": "Railcar on the Massawa-Asmara line",
+  "note": "Caption edited by the owner on the review page."
  },
  "loc:2020760291": {
   "note": "Detected as Romanian though Italian. The translator dropped Segreteria Generale (General Secretariat) altogether, which is the building the card shows, and left the Italian Colonia unrendered.",
@@ -730,9 +730,9 @@
   "was": "139 - Madagascar - Types DE Coiffures Malgaches"
  },
  "loc:2020761023": {
-  "note": "Never translated; English but with 'THE' shouted from the archive's casing. The Marina is a Lagos waterfront road, a name.",
-  "title": "986. West Africa - Nigeria - Lagos. The Marina",
-  "was": "986. West Africa-nigeria-lagos. THE Marina"
+  "was": "986. West Africa-nigeria-lagos. THE Marina",
+  "title": "West Africa - Nigeria - Lagos. The Marina",
+  "note": "Caption edited by the owner on the review page."
  },
  "loc:2020761048": {
   "note": "English with mangled capitals; Fulaney is a name and stays.",
@@ -760,9 +760,9 @@
   "was": "Ibadan?"
  },
  "loc:2020761147": {
-  "note": "Already English and correct; flagged only because it was never run through translation. Zaria is a place in Nigeria. Confirmed unchanged.",
-  "title": "642. Zaria Market. Firewood Sellers",
-  "was": "642. Zaria Market. Firewood Sellers"
+  "was": "642. Zaria Market. Firewood Sellers",
+  "title": "Zaria Market. Firewood Sellers",
+  "note": "Caption edited by the owner on the review page."
  },
  "loc:2020761276": {
   "note": "Already English, only in capitals. Bullom is a place near Freetown, Sierra Leone.",
@@ -1529,7 +1529,11 @@
   "title": "Reims, The Nave of the Church of Saint-Remi",
   "was": "Reims, La Nef de l'Eglise Saint-Remi"
  },
- "loc:2025708827": {"was": "Notre Grande Ville du Front. Reims (1919) - Interieur de la Cathedrale (au fond, trou cause par un obus de 380", "title": "Reims. Cathedral interior with a shell hole at the far end", "note": "French. 'Interieur' is interior, not 'Inner'; 'au fond' is 'at the far end', not 'in the bottom'; 'trou cause par' is 'hole caused by'. The archive caption is cut off after '380' (a shell calibre), and the closing parenthesis is supplied only for readability. Editorial review: removed the title year because it repeats the separately displayed production year; preserved the place and subject, with sentence case and a complete display caption. Removed the series slogan and retained the source’s shell hole and viewpoint without guessing a calibre."},
+ "loc:2025708827": {
+  "was": "Notre Grande Ville du Front. Reims (1919) - Interieur de la Cathedrale (au fond, trou cause par un obus de 380",
+  "title": "Reims. Cathedral interior with a shell hole at the far end",
+  "note": "French. 'Interieur' is interior, not 'Inner'; 'au fond' is 'at the far end', not 'in the bottom'; 'trou cause par' is 'hole caused by'. The archive caption is cut off after '380' (a shell calibre), and the closing parenthesis is supplied only for readability. Editorial review: removed the title year because it repeats the separately displayed production year; preserved the place and subject, with sentence case and a complete display caption. Removed the series slogan and retained the source’s shell hole and viewpoint without guessing a calibre."
+ },
  "loc:2025709000": {
   "note": "Cour du Corbeau is the name of a historic courtyard and inn in Strasbourg. The translator rendered the name as Cour du Raven; proper names are not translated.",
   "title": "Strasbourg - Cour du Corbeau",
@@ -3585,7 +3589,11 @@
   "title": "Constantinople. The Seven Towers of Yédikoulé",
   "was": "Constantinople. Les sept tours de Yédikoulé"
  },
- "graz:o:gm.1321": {"was": "Graz Alter Murquai mit Personen-Dampfer im Jahre 1889", "title": "Graz. Alter Murquai with a passenger steamer", "note": "German; Personen-Dampfer is one passenger steamer (singular), rendered 'steamers'. Alter Murquai is the old Mur quay and is kept as a place name, as is Graz. Editorial review: removed the title year because it repeats the separately displayed production year; preserved the place and subject, with sentence case and a complete display caption."},
+ "graz:o:gm.1321": {
+  "was": "Graz Alter Murquai mit Personen-Dampfer im Jahre 1889",
+  "title": "Graz. Alter Murquai with a passenger steamer",
+  "note": "German; Personen-Dampfer is one passenger steamer (singular), rendered 'steamers'. Alter Murquai is the old Mur quay and is kept as a place name, as is Graz. Editorial review: removed the title year because it repeats the separately displayed production year; preserved the place and subject, with sentence case and a complete display caption."
+ },
  "loc:2020760388": {
   "note": "Italian, not German as detected. Quartiere Indigene = native quarter(s); 'Indigenous' is the wrong register for a colonial-era caption. Ambo is a town in Ethiopia and stays.",
   "title": "AMBO - Native Quarters",
