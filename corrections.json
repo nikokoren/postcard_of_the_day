@@ -690,9 +690,9 @@
   "was": "98. Gold Coast.- Repairing Fishing NET"
  },
  "loc:2020760925": {
-  "note": "Already English; the archive's stray capitals (AND) and the re-catalogued leading bracket are noise. Bracket removed, case normalised.",
-  "title": "No. 146. Children and fishing boats",
-  "was": "NO. 146. [children AND Fishing Boats"
+  "was": "NO. 146. [children AND Fishing Boats",
+  "title": "Children and fishing boats",
+  "note": "Caption edited by the owner on the review page."
  },
  "loc:2020760948": {
   "note": "English, never cleaned: THE / From were mis-cased and the ampersand and 'D.c' (D.C., the District Commissioner's) were left as typed. Sekondi is a place on the Gold Coast.",
@@ -4153,5 +4153,10 @@
   "note": "Preserved Avenida Central as the historical street name and used a period to separate it from the city.",
   "title": "Rio de Janeiro. Avenida Central",
   "was": "Rio de Janeiro, Avenida Central"
+ },
+ "loc:2025713384": {
+  "was": "Bridge in Nihonbashi, Japan?",
+  "title": "Bridge in Nihonbashi, Japan",
+  "note": "Caption edited by the owner on the review page."
  }
 }

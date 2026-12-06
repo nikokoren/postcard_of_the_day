@@ -4984,5 +4984,83 @@
   "lang": "pt",
   "shown": "Rio de Janeiro, Central Avenue",
   "source": "Rio de Janeiro, Avenida Central"
+ },
+ {
+  "id": "graz:o:gm.339",
+  "lang": "de",
+  "shown": "Old Graz. In the Palais d'Avernas",
+  "source": "Alt Graz. Im Palais d'Avernas"
+ },
+ {
+  "id": "loc:2018690972",
+  "lang": "",
+  "shown": "Gorod Vladivostok. Skver na Naberezhno\u012d",
+  "source": "Gorod Vladivostok. Skver na Naberezhno\u012d"
+ },
+ {
+  "id": "loc:2020753024",
+  "lang": "",
+  "shown": "Rutshuru -- LE Poste",
+  "source": "Rutshuru -- LE Poste"
+ },
+ {
+  "id": "loc:2020760262",
+  "lang": "it",
+  "shown": "Africa Orientale Italiana - Adua - Important Church",
+  "source": "Africa Orientale Italiana - Adua - Chiesa importante"
+ },
+ {
+  "id": "loc:2020761146",
+  "lang": "",
+  "shown": "ON THE River Volta",
+  "source": "ON THE River Volta"
+ },
+ {
+  "id": "loc:2025673818",
+  "lang": "",
+  "shown": "Willamette Falls, Ore",
+  "source": "Willamette Falls, Ore"
+ },
+ {
+  "id": "loc:2025703049",
+  "lang": "de",
+  "shown": "Kurstadt Baden near Vienna, Thermal-Strandbad",
+  "source": "Kurstadt Baden bei Wien, Thermal-Strandbad"
+ },
+ {
+  "id": "loc:2025703218",
+  "lang": "fr",
+  "shown": "Bruxelles. The Gate of Hal (1381)",
+  "source": "Bruxelles. La Porte de Hal (1381"
+ },
+ {
+  "id": "loc:2025711481",
+  "lang": "",
+  "shown": "Firenze. Ponte Vecchio",
+  "source": "Firenze. Ponte Vecchio"
+ },
+ {
+  "id": "loc:2025711530",
+  "lang": "it",
+  "shown": "Piazza di S. Trinita. Florence",
+  "source": "Piazza di S. Trinita. Firenze"
+ },
+ {
+  "id": "loc:2025715075",
+  "lang": "",
+  "shown": "Astrakhan. Park of Culture and Leisure named after K. Marx. Summer Theater",
+  "source": "Astrakhan. Park of Culture and Leisure named after K. Marx. Summer Theater"
+ },
+ {
+  "id": "onb:AK053_523",
+  "lang": "",
+  "shown": "Makarska",
+  "source": "Makarska"
+ },
+ {
+  "id": "rijks:RP-F-00-6919",
+  "lang": "nl",
+  "shown": "View of a road through a mountain landscape in Japan",
+  "source": "Gezicht op een weg door een berglandschap in Japan"
  }
 ]
