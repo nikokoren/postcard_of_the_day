@@ -4163,5 +4163,140 @@
   "was": "21. Harrar - Chefs militaires",
   "title": "Harrar - Military leaders",
   "note": "Caption edited by the owner on the review page."
+ },
+ "dc:commonwealth:6m314b158": {
+  "note": "Retained the historical city name and rendered Sept tours as Fortress of the Seven Towers, the English name for the fortified site.",
+  "title": "Constantinople. Fortress of the Seven Towers",
+  "was": "Constantinople. Sept tours"
+ },
+ "graz:o:gm.339": {
+  "note": "Translated Alt Graz as Old Graz, kept the palace name as written, and used the catalogue’s identification of the courtyard to specify the setting.",
+  "title": "Old Graz. Courtyard of the Palais d'Avernas",
+  "was": "Alt Graz. Im Palais d'Avernas"
+ },
+ "loc:2018690972": {
+  "note": "Dropped the generic Gorod (city) and translated skver as a small public park and naberezhnaia as the embankment.",
+  "title": "Vladivostok. A small park on the embankment",
+  "was": "Gorod Vladivostok. Skver na Naberezhnoĭ"
+ },
+ "loc:2018691212": {
+  "note": "Used the standard English spelling of Lake Baikal and the established English geographic name Little Sea for Maloe more. Rendered vorota as entrance in this geographic context.",
+  "title": "Lake Baikal. Entrance to the Little Sea",
+  "was": "Baĭkal. Vorota v Maloe more"
+ },
+ "loc:2020753024": {
+  "note": "Translated the French le poste as the post, leaving its function unspecified. Replaced the double dash and normalized the capitalization.",
+  "title": "Rutshuru. The post",
+  "was": "Rutshuru -- LE Poste"
+ },
+ "loc:2020760262": {
+  "note": "Used Adwa for the Italian Adua, rendered chiesa importante as a prominent church, and retained Italian East Africa as the source’s historical geographic designation.",
+  "title": "Adwa. A prominent church in Italian East Africa",
+  "was": "Africa Orientale Italiana - Adua - Chiesa importante"
+ },
+ "loc:2020760344": {
+  "note": "Read tennuta as a misspelling of tenuta and translated in grande tenuta as in full dress. Kept the historical term Abyssinian and normalized the capitalization.",
+  "title": "An Abyssinian chief in full dress",
+  "was": "CAPO ABISSINO in grande tennuta"
+ },
+ "loc:2020761146": {
+  "note": "Normalized the capitalization and used the customary English name Volta River. Kept the source’s broad location.",
+  "title": "On the Volta River",
+  "was": "ON THE River Volta"
+ },
+ "loc:2020761342": {
+  "note": "Corrected the misspelling and capitalization, combined upcountry into one word, and kept the village unnamed.",
+  "title": "An upcountry village",
+  "was": "UP Contry Village"
+ },
+ "loc:2025673818": {
+  "note": "Expanded the state abbreviation and retained the waterfall’s name.",
+  "title": "Willamette Falls, Oregon",
+  "was": "Willamette Falls, Ore"
+ },
+ "loc:2025703049": {
+  "note": "Used Vienna for Wien and translated Thermal-Strandbad as thermal lido. Dropped the generic spa-town descriptor and kept the geographic qualifier.",
+  "title": "Baden near Vienna. The thermal lido",
+  "was": "Kurstadt Baden bei Wien, Thermal-Strandbad"
+ },
+ "loc:2025703218": {
+  "note": "Used the established English names Brussels and Halle Gate and closed the parenthesis. Retained 1381 as a date associated with the gate, since the separate production year is 1935 and the source leaves the earlier date’s precise significance unspecified.",
+  "title": "Brussels. Halle Gate (1381)",
+  "was": "Bruxelles. La Porte de Hal (1381"
+ },
+ "loc:2025708504": {
+  "note": "Consolidated the French and English labels into a single English term and kept Notre-Dame as the named setting.",
+  "title": "Paris. A chimera at Notre-Dame",
+  "was": "Paris. Notre-Dame. Chimere, Chimaera"
+ },
+ "loc:2025710722": {
+  "note": "Translated the mission’s name, kept the spelling Mar-Yacoub, and preserved the view over the plain.",
+  "title": "Mar-Yacoub. The plain as seen from the Dominican Mission of Mesopotamia",
+  "was": "Mission Dominicaine de Mesopotamie. Mar-Yacoub. Vue sur la plaine"
+ },
+ "loc:2025710822": {
+  "note": "Made the specific castle the subject, folded the series’ geographic scope into the caption, and omitted the elevation.",
+  "title": "Aymavilles Castle in the Aosta Valley",
+  "was": "Castles of the Valley of Aosta: Aymavilles 640 m"
+ },
+ "loc:2025711481": {
+  "note": "Used Florence, the established English name for Firenze, and kept the bridge’s proper name.",
+  "title": "Florence. Ponte Vecchio",
+  "was": "Firenze. Ponte Vecchio"
+ },
+ "loc:2025711530": {
+  "note": "Led with Florence and expanded S. to Santa while preserving the square’s Italian name.",
+  "title": "Florence. Piazza di Santa Trinita",
+  "was": "Piazza di S. Trinita. Firenze"
+ },
+ "loc:2025715075": {
+  "note": "Made the summer theater the subject and folded the dedication into the park name, expanding K. Marx to Karl Marx.",
+  "title": "Astrakhan. Summer theater in the Karl Marx Park of Culture and Leisure",
+  "was": "Astrakhan. Park of Culture and Leisure named after K. Marx. Summer Theater"
+ },
+ "loc:2025715975": {
+  "note": "Retained the Swiss place name and omitted the elevation of 1,011 metres.",
+  "title": "Poschiavo",
+  "was": "Poschiavo m. 1011"
+ },
+ "loc:2025716060": {
+  "note": "Retained Iseltwald and used Lake Brienz, the established English name for Brienzersee.",
+  "title": "Iseltwald on Lake Brienz",
+  "was": "Iseltwald am Brienzersee"
+ },
+ "onb:AK053_523": {
+  "note": "Retained the established place name. The caption identifies Makarska without specifying a landmark or viewpoint.",
+  "title": "Makarska",
+  "was": "Makarska"
+ },
+ "onb:AK060_517": {
+  "note": "Led with Maribor, the catalogue’s place identification, expanded the historical German name in parentheses, and kept the source street name.",
+  "title": "Maribor (Marburg an der Drau). Burggasse",
+  "was": "Marburg a. Drau, Burggasse"
+ },
+ "onb:AK083_156": {
+  "note": "Used the catalogue’s place name Košice and retained the historical Hungarian name Kassa in parentheses.",
+  "title": "Košice (Kassa)",
+  "was": "Kassa"
+ },
+ "onb:AK096_514": {
+  "note": "Kept the historical name Bodenbach, which identifies a specific part of present-day Děčín, and rendered the abbreviated river qualifier as on the Elbe.",
+  "title": "Bodenbach on the Elbe",
+  "was": "Bodenbach a. Elbe"
+ },
+ "onb:AK109_416": {
+  "note": "Used the catalogue’s spelling Kairouan and translated the French description, retaining both the cemetery and the city as subjects.",
+  "title": "Kairouan. The Arab cemetery and the city",
+  "was": "Kairoun, Cimetiere Arabe et la Ville"
+ },
+ "onb:AK114_093": {
+  "note": "Kept both established names and used a period to set off the street name.",
+  "title": "Jerusalem. Via Dolorosa",
+  "was": "Jerusalem, Via Dolorosa"
+ },
+ "rijks:RP-F-00-6919": {
+  "note": "Translated the road and mountainous setting from Dutch and dropped the generic opening Gezicht op (View of).",
+  "title": "A road through the mountains of Japan",
+  "was": "Gezicht op een weg door een berglandschap in Japan"
  }
 }
