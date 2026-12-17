@@ -5260,5 +5260,65 @@
   "lang": "de",
   "shown": "Gibeon, Fish River",
   "source": "Gibeon, Fischfluss"
+ },
+ {
+  "id": "graz:o:gm.2420",
+  "lang": "de",
+  "shown": "Graz Casematten a. Schlossberg m. Weather balls",
+  "source": "Graz Casematten a. Schlossberg m. Wetterkugeln"
+ },
+ {
+  "id": "graz:o:gm.2595",
+  "lang": "de",
+  "shown": "Graz v. Schlossberg Jubilee Steep",
+  "source": "Graz v. Schlossberg Jubil\u00e4umssteig"
+ },
+ {
+  "id": "graz:o:gm.4721",
+  "lang": "de",
+  "shown": "Part at the Schanzgraben in Graz City Park",
+  "source": "Partie am Schanzgraben im Grazer Stadtpark"
+ },
+ {
+  "id": "loc:2020761072",
+  "lang": "ro",
+  "shown": "LAGOS (Nigeria) --Catechisme d'adultes",
+  "source": "LAGOS (Nigeria)--Catechisme d'adultes"
+ },
+ {
+  "id": "loc:2025671906",
+  "lang": "",
+  "shown": "Beach scene, Riis Park, Belle Harbor, Neponsit, L.I",
+  "source": "Beach scene, Riis Park, Belle Harbor, Neponsit, L.I"
+ },
+ {
+  "id": "loc:2025707701",
+  "lang": "fr",
+  "shown": "Cathedral of Meaux, Monument of Bossuet, by E. Dubois",
+  "source": "Cathedrale de Meaux, Monument de Bossuet, par E. Dubois"
+ },
+ {
+  "id": "loc:2025707949",
+  "lang": "",
+  "shown": "Restaurant de L'Escargot. 38, Rue Montorgueil, Paris",
+  "source": "Restaurant de L'Escargot. 38, Rue Montorgueil, Paris"
+ },
+ {
+  "id": "loc:2025713364",
+  "lang": "",
+  "shown": "Nogi Shrine in Tokyo, Japan?",
+  "source": "Nogi Shrine in Tokyo, Japan?"
+ },
+ {
+  "id": "onb:AK099_209",
+  "lang": "",
+  "shown": "Kanagawa Namamugi",
+  "source": "Kanagawa Namamugi"
+ },
+ {
+  "id": "onb:AK099_599",
+  "lang": "",
+  "shown": "Banjaluka, Carina ulica",
+  "source": "Banjaluka, Carina ulica"
  }
 ]
