@@ -725,9 +725,9 @@
   "was": "20. - Madagascar - LES Pauvres Lepreux"
  },
  "loc:2020760994": {
-  "note": "French; Coiffures Malgaches = Malagasy hairstyles. Never translated.",
-  "title": "139 - Madagascar - Types of Malagasy hairstyles",
-  "was": "139 - Madagascar - Types DE Coiffures Malgaches"
+  "was": "139 - Madagascar - Types DE Coiffures Malgaches",
+  "title": "Types of Malagasy hairstyles",
+  "note": "Caption edited by the owner on the review page."
  },
  "loc:2020761023": {
   "was": "986. West Africa-nigeria-lagos. THE Marina",
@@ -2515,9 +2515,9 @@
   "was": "Sevastopol. Ulutsa Lenina [Sevastopol. Lenin Street"
  },
  "loc:2025716329": {
-  "note": "Never translated. 'Krym' is Russian for Crimea and 'Skala Diva' is the Diva Rock, a named rock formation; the archive gives both forms. The pool had lost the closing bracket of the archive's text; here the catalogue bracket is dropped.",
-  "title": "Krym. Skala Diva. Crimea. Diva Rock",
-  "was": "Krym. Skala Diva [Crimea. Diva Rock"
+  "was": "Krym. Skala Diva [Crimea. Diva Rock",
+  "title": "Crimea, Diva Rock",
+  "note": "Caption edited by the owner on the review page."
  },
  "loc:2025716331": {
   "note": "Never translated. 'Vokzal' is Russian for railway station and Simferopol is a city in Crimea; the archive repeats the name with its English gloss. The pool had lost the bracket in the archive's text; here it is dropped.",
@@ -4298,5 +4298,10 @@
   "note": "Translated the road and mountainous setting from Dutch and dropped the generic opening Gezicht op (View of).",
   "title": "A road through the mountains of Japan",
   "was": "Gezicht op een weg door een berglandschap in Japan"
+ },
+ "loc:2025709861": {
+  "was": "Ferienzeit. Kurt Schild",
+  "title": "Ferienzeit",
+  "note": "Caption edited by the owner on the review page."
  }
 }
