@@ -30,6 +30,7 @@ a better translation never needs a re-crawl.
 import argparse
 import collections
 import gzip
+import io
 import json
 import re
 import os
@@ -304,6 +305,39 @@ def detect(text):
     return best.lang if best.prob >= MIN_CONFIDENCE else None
 
 
+def plain_chunking():
+    """Split captions without stanza.
+
+    argos asks stanza to find sentence boundaries, and the language
+    packs ship their tokenizer models in torch's pre-1.6 format. PyTorch
+    2.6 made `weights_only=True` the default for torch.load, stanza asks
+    for it explicitly, and the two together mean every pack raises
+    UnpicklingError on its first use: the 1 January run reported
+    "translated 0, skipped 1827" with ~4,900 captions failing silently.
+
+    argos has its own splitter for packs that carry no stanza model, and
+    a postcard caption is one short line, so sentence boundaries are
+    beside the point. Choosing it loads no stanza model at all. The
+    alternative doing the rounds -- forcing weights_only=False -- would
+    unpickle a downloaded file with code execution allowed, in a job
+    that can write to the repository, to split text that needs no
+    splitting.
+
+    Older argos has no chunk_type; there stanza is the only option and
+    this does nothing, which is why the failure is now counted and
+    reported rather than swallowed.
+    """
+    try:
+        from argostranslate import settings
+    except ImportError:
+        return False
+    choice = getattr(getattr(settings, "ChunkType", None), "MINISBD", None)
+    if choice is None or not hasattr(settings, "chunk_type"):
+        return False
+    settings.chunk_type = choice
+    return True
+
+
 def installed_pairs():
     import argostranslate.translate as t
     return {(a.code, b.code) for a in t.get_installed_languages()
@@ -380,8 +414,58 @@ GLOSSARY_CASES = [
 ]
 
 
+def run_status(done, failures):
+    """The exit code for a run that translated `done` and failed `failures`.
+
+    A translator that managed nothing while raising every time is not a
+    success, whatever the step's continue-on-error says. That silence is
+    what let the 1 January run report "translated 0" and stay green.
+    """
+    return 1 if failures and not done else 0
+
+
 def selftest():
     bad = 0
+
+    print("how the captions are split into sentences")
+    # The 1 January run put nothing into English because every language
+    # pack raised UnpicklingError loading its stanza tokenizer, and the
+    # loop threw the exception away. Both halves are checked here.
+    try:
+        from argostranslate import settings
+    except ImportError:
+        print("  ok   argos is not installed, nothing to choose")
+    else:
+        chose = plain_chunking()
+        has_knob = (hasattr(settings, "chunk_type")
+                    and getattr(settings, "ChunkType", None) is not None)
+        if has_knob:
+            ok = chose and settings.chunk_type == settings.ChunkType.MINISBD
+            bad += 0 if ok else 1
+            print(f"  {'ok  ' if ok else 'FAIL'} stanza is left out of it, "
+                  f"so no pack loads a tokenizer  {settings.chunk_type!r}")
+        else:
+            ok = not chose
+            bad += 0 if ok else 1
+            print(f"  {'ok  ' if ok else 'FAIL'} this argos cannot choose, "
+                  f"and says so rather than pretending")
+
+    print("what a run that could not translate reports")
+    for name, (done_, failed_, want) in {
+            "a run that translated nothing and failed is not a success":
+                (0, 4916, 1),
+            "a run that translated nothing and tried nothing is fine":
+                (0, 0, 0),
+            "a run that got some through is a success despite failures":
+                (120, 30, 0),
+            "and a clean run is a success":
+                (5000, 0, 0)}.items():
+        got = run_status(done_, failed_)
+        ok = got == want
+        bad += 0 if ok else 1
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}  "
+              f"(translated {done_}, failed {failed_} -> {got})")
+
     print("where the caption splits")
     for want, caption in SPLIT_CASES:
         got, _, rest = split_head(caption)
@@ -460,7 +544,8 @@ def main():
     sys.stderr.write(f"{len(titles)} untranslated captions, budget "
                      f"{args.budget}\n")
 
-    done = skipped = 0
+    done = skipped = failures = 0
+    plain_chunking()
     started = time.monotonic()
     for title in titles:
         if done >= args.budget:
@@ -477,7 +562,14 @@ def main():
         head, sep, rest = split_head(title)
         try:
             english = translate.translate(rest, code, "en").strip()
-        except Exception:
+        except Exception as exc:
+            # Counted, and the first one said out loud. Swallowing these
+            # is what let a translator that could not load a single pack
+            # report "translated 0" and a green step for two months.
+            if not failures:
+                sys.stderr.write("  translating {!r} raised {}: {}\n".format(
+                    title, type(exc).__name__, str(exc).split("\n")[0][:200]))
+            failures += 1
             continue
         if head:
             english = head + sep + english
@@ -495,8 +587,15 @@ def main():
                              f"({rate:.1f}/s)\n")
             sys.stderr.flush()
     save_cache(cache)
-    print(f"translated {done}, skipped {skipped}, cache now {len(cache)}")
-    return 0
+    print(f"translated {done}, skipped {skipped}, failed {failures}, "
+          f"cache now {len(cache)}")
+    status = run_status(done, failures)
+    if status:
+        # The step is continue-on-error so the harvest is never lost to
+        # this, but a translator that managed nothing is not a success.
+        sys.stderr.write("every translation attempt failed; "
+                         "no caption was put into English\n")
+    return status
 
 
 if __name__ == "__main__":
