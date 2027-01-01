@@ -4303,5 +4303,215 @@
   "was": "Ferienzeit. Kurt Schild",
   "title": "Ferienzeit",
   "note": "Caption edited by the owner on the review page."
+ },
+ "dc:commonwealth:x346fq61p": {
+  "note": "Translated the Spanish 'Capilla del Espiritu Santo'. Kept Colonia Pitic as a proper place name. Added Hermosillo from the catalogue place field. The publisher details belong in the credit.",
+  "title": "Hermosillo. Chapel of the Holy Spirit, Colonia Pitic",
+  "was": "Capilla del Espiritu Santo - Colonia Pitic"
+ },
+ "dc:commonwealth:x346g096m": {
+  "note": "Translated the Spanish 'Indias' in the feminine as Indian women, following the source term. Expanded 'Rep. de Panama' to the place Panama. The publisher Victor Azark belongs in the credit.",
+  "title": "Panama. Indian women of San Blas",
+  "was": "Indias de San Blas - Rep. de Panama"
+ },
+ "graz:o:gm.2113": {
+  "note": "Expanded v. d. to 'from the'. Kept Bürgerbastei and Schlossberg as proper names.",
+  "title": "Graz. From the Bürgerbastei on the Schlossberg",
+  "was": "Graz v. d. Bürgerbastei am Schlossberg"
+ },
+ "graz:o:gm.2176": {
+  "note": "Translated Felspartie as a rock section, rendered 'rock face'. Kept Schlossberg as a proper name. The catalogue place mentions the panorama path under the Kanonenbastei, but I did not add it.",
+  "title": "Graz. Rock face on the Schlossberg",
+  "was": "Graz. Schlossberg-Felspartie"
+ },
+ "graz:o:gm.2420": {
+  "note": "Expanded the abbreviations a. and m. Translated Wetterkugeln as weather spheres. The catalogue place field also mentions a former weather sphere. Kept Schlossberg as a place name.",
+  "title": "Graz. Casemates on the Schlossberg with weather spheres",
+  "was": "Graz Casematten a. Schlossberg m. Wetterkugeln"
+ },
+ "graz:o:gm.2595": {
+  "note": "Expanded v. to 'from the'. Kept Jubiläumssteig as the path's proper name instead of the literal 'Jubilee Steep'.",
+  "title": "Graz from the Schlossberg, Jubiläumssteig",
+  "was": "Graz v. Schlossberg Jubiläumssteig"
+ },
+ "graz:o:gm.296": {
+  "note": "Uhrturm is Graz's Clock Tower, a proper name. Kept Freiheitsplatz untranslated as a place name. Added 'seen' for natural English.",
+  "title": "Graz. Clock Tower seen from Freiheitsplatz",
+  "was": "Graz. Uhrturm vom Freiheitsplatz"
+ },
+ "graz:o:gm.4721": {
+  "note": "Dropped the generic 'Partie' (part or section). Kept Schanzgraben and Stadtpark as proper names, using the Place. Subject form.",
+  "title": "Graz. Schanzgraben in the Stadtpark",
+  "was": "Partie am Schanzgraben im Grazer Stadtpark"
+ },
+ "loc:2018691005": {
+  "note": "Simplified the Russian romanisation for display and translated Sanatoriĭ as Sanatorium. Kept the name Okeanskiy. 1957 is not in the title.",
+  "title": "Vladivostok. Okeanskiy Sanatorium",
+  "was": "Vladivostok. Sanatoriĭ \"Okeanskiĭ\""
+ },
+ "loc:2020760393": {
+  "note": "Translated the Italian 'Veduta panoramica' as panoramic view. Dropped the unexplained 'A.O.T.' prefix as catalogue or series clutter. I kept the source spelling of Debra Sina instead of guessing a modern spelling.",
+  "title": "Debra Sina. Panoramic view",
+  "was": "A.O.T. - Veduta panoramica di Debra Sina"
+ },
+ "loc:2020760490": {
+  "note": "Translated the Italian 'Tra ... e' as 'Between ... and'. Kept the place names as spelled in the source. The catalogue lang flag says Portuguese, but the wording is Italian.",
+  "title": "Between Om Ager and Abdeirafi",
+  "was": "Tra Om Ager e Abdeirafi"
+ },
+ "loc:2020761022": {
+  "note": "Fixed the all-caps 'THE'. Reordered to Place. Subject. Dropped 'Nigeria' as unnecessary country text.",
+  "title": "Kano. The Great Mosque",
+  "was": "THE Great Mosque, Kano Nigeria"
+ },
+ "loc:2020761072": {
+  "note": "Translated the French 'Catechisme d'adultes'. The lang flag says Romanian, but the text is French. Fixed the all-caps place name and removed the country parenthetical and separator. 'Class' is a mild inference, so the caption could also read 'Adult catechism'.",
+  "title": "Lagos. Adult catechism class",
+  "was": "LAGOS (Nigeria)--Catechisme d'adultes"
+ },
+ "loc:2024686463": {
+  "note": "Expanded the abbreviations Ft. and Ariz to Fort and Arizona, and kept the quoted name. Repaired the truncated text. 1918 is not in the source title.",
+  "title": "\"The Window\" near Fort Defiance, Arizona",
+  "was": "\"The Window\" near Ft. Defiance, Ariz"
+ },
+ "loc:2025671906": {
+  "note": "Expanded the truncated abbreviation L.I to Long Island. Otherwise kept the source wording. No date in the title.",
+  "title": "Beach scene, Riis Park, Belle Harbor, Neponsit, Long Island",
+  "was": "Beach scene, Riis Park, Belle Harbor, Neponsit, L.I"
+ },
+ "loc:2025702772": {
+  "note": "Alger becomes Algiers. 'Fantaine' is an evident typo for Fontaine. Kept Rue de la Marine as a street name.",
+  "title": "Algiers. Fountain of Ablutions, Rue de la Marine",
+  "was": "Alger. Fantaine des Ablutions, rue de la Marine"
+ },
+ "loc:2025703018": {
+  "note": "Wien becomes Vienna. Translated 'Im' as 'In the'. Kept Volksprater, the Vienna amusement park name, in its usual spelling.",
+  "title": "Vienna. In the Volksprater",
+  "was": "Wien. Im Volks-Prater"
+ },
+ "loc:2025703023": {
+  "note": "Wien becomes Vienna. Hoher Markt is a proper place name, so I did not translate it as 'High market'. No date in the title.",
+  "title": "Vienna. Hoher Markt",
+  "was": "Wien. Hoher Markt"
+ },
+ "loc:2025703195": {
+  "note": "Bruxelles becomes Brussels. Translated Eglise as Church and gave the saint's name in English (Gudula).",
+  "title": "Brussels. Church of St. Gudula",
+  "was": "Bruxelles. Eglise Ste-Gudule"
+ },
+ "loc:2025703246": {
+  "note": "Gand is the French name for Ghent. Translated 'Les trois Tours' literally as 'The three towers'. I did not name the towers because the source does not.",
+  "title": "Ghent. The three towers",
+  "was": "Gand. Les trois Tours"
+ },
+ "loc:2025703554": {
+  "note": "Kept the French place names rather than translating them as 'Point of Love' or 'Three Pistoles'. Expanded Que to Quebec and normalised the capitalisation.",
+  "title": "Pointe d'Amour, Trois-Pistoles, Quebec",
+  "was": "Pointe D'Amour, Trois-Pistoles, Que"
+ },
+ "loc:2025704201": {
+  "note": "Normalised the spelling of Deir el-Bahari and moved it after the temple name. Kept the name of Queen Hatshepsut.",
+  "title": "Thebes. Temple of Queen Hatshepsut, Deir el-Bahari",
+  "was": "Thebes: Der - El - Bahari Temple of Queen Hatshepsut"
+ },
+ "loc:2025705628": {
+  "note": "Translated 'En Bretagne' as Brittany and 'Femme de' as 'Woman of'. Closed the truncated parenthesis and restored the accent in Finistère. The woman is unnamed and I did not identify her.",
+  "title": "Brittany. Woman of Morlaix (Finistère)",
+  "was": "En Bretagne. Femme de Morlaix (Finistere"
+ },
+ "loc:2025707207": {
+  "note": "Translated 'Passage couvert dans' as 'Covered passage in'. Kept Lices and Tour de l'Inquisition as proper names. Simplified 'La Cité de Carcassonne' to Carcassonne for length.",
+  "title": "Carcassonne. Covered passage in the Lices and the Tour de l'Inquisition",
+  "was": "La Cite de Carcassonne. Passage couvert dans les Lices - Tour de l'Inquisition"
+ },
+ "loc:2025707474": {
+  "note": "Translated 'Cour interieure' as courtyard. Dropped the street number and the repeated catalogue punctuation. Closed the truncated '(XVe s' as 15th century. That date describes the building, not the 1910 production year, so I kept it. Kept the Hôtel Chambellan name and Grande Lucarne (the great dormer window).",
+  "title": "Dijon. Hôtel Chambellan courtyard, the Grande Lucarne (15th century)",
+  "was": "Dijon - Hotel Chambellan. 34, Rue des Forges. Cour interieure. La Grande Lucarne (XVe s"
+ },
+ "loc:2025707701": {
+  "note": "Translated the French. Kept the names Bossuet and E. Dubois. The sculptor credit is part of the subject, so I kept it.",
+  "title": "Meaux Cathedral. Monument to Bossuet by E. Dubois",
+  "was": "Cathedrale de Meaux, Monument de Bossuet, par E. Dubois"
+ },
+ "loc:2025707949": {
+  "note": "Moved Paris to the front as the place. Kept the business name and street address. The street address is part of the subject here, not a publisher address.",
+  "title": "Paris. Restaurant de l'Escargot, 38 Rue Montorgueil",
+  "was": "Restaurant de L'Escargot. 38, Rue Montorgueil, Paris"
+ },
+ "loc:2025709267": {
+  "note": "Moved the place to the front and translated 'an der' as 'on the'. Kept the hotel name and Lichtentaler Allee as proper names.",
+  "title": "Baden-Baden. Brenner's Stephanie Hotel on the Lichtentaler Allee",
+  "was": "Brenner's Stephanie-Hotel an der Lichtentaler Allee in Baden-Baden"
+ },
+ "loc:2025709446": {
+  "note": "Expanded u. to 'and'. Translated Hauptpostamt as main post office. 'Loge' most likely means the Masonic lodge building, so I rendered it 'the Lodge' without adding detail.",
+  "title": "Gotha. The Lodge and main post office",
+  "was": "Gotha. Loge u. Hauptpostamt"
+ },
+ "loc:2025710105": {
+  "note": "Munchen becomes Munich. Expanded Kgl. Hoftheater to Royal Court Theatre.",
+  "title": "Munich. Royal Court Theatre",
+  "was": "Munchen Kgl. Hoftheater"
+ },
+ "loc:2025712489": {
+  "note": "Translated from Italian. Vaticano becomes Vatican. Switched the colon to the Place. Subject form. The officer is unnamed and I did not identify them.",
+  "title": "Vatican. Officer of the gendarmes",
+  "was": "Vaticano: Ufficiale dei gendarmi"
+ },
+ "loc:2025713364": {
+  "note": "Kept the uncertainty marker because the source doubts the location. Dropped the redundant 'Japan'.",
+  "title": "Nogi Shrine, Tokyo?",
+  "was": "Nogi Shrine in Tokyo, Japan?"
+ },
+ "loc:2025713918": {
+  "note": "Removed the Spanish 'Marruecos' (Morocco) because the country is not needed in the caption. Kept the street name Calle Barrio Moro as given, and used the Place. Subject form.",
+  "title": "Tetuan. Calle Barrio Moro",
+  "was": "Tetuan (Marruecos) - Calle Barrio Moro"
+ },
+ "loc:2025714406": {
+  "note": "Translated the Norwegian 'Meridianstotten' as the Meridian Column, which is a monument name. Removed the repeated 'Hilsen fra Hammerfest' (Greetings from Hammerfest) because it duplicates the place.",
+  "title": "Hammerfest. The Meridian Column",
+  "was": "Meridianstotten ved Hammerfest. Hilsen fra Hammerfest"
+ },
+ "loc:2025714677": {
+  "note": "Translated the Polish 'Stroj Krzczonowski' as the costume of Krzczonów. Fixed the typo 'Coustumes' and removed the catalogue correction '[i.e.'. 1967 is not in the title.",
+  "title": "Krzczonów costume. Polish folk costumes",
+  "was": "Stroj Krzczonowski. Polish Folk Coustumes [i.e. Costumes"
+ },
+ "onb:AK013_425": {
+  "note": "Kept the place and business names intact. Only the separator changed. The publisher Kniplitsch belongs in the credit.",
+  "title": "Küb am Semmering. Pension Wegererhof",
+  "was": "Küb am Semmering, Pension Wegererhof"
+ },
+ "onb:AK077_101": {
+  "note": "This is a place name and is already correct. I restored the accent and did not translate it as 'The Sepey'. The publisher Perrochet belongs in the credit.",
+  "title": "Le Sépey",
+  "was": "Le Sépey"
+ },
+ "onb:AK099_209": {
+  "note": "Both are place names and need no translation. Added a separator to read as Place. Subject. The catalogue place field points to Namamugi Station, but I did not add that to the title.",
+  "title": "Kanagawa. Namamugi",
+  "was": "Kanagawa Namamugi"
+ },
+ "onb:AK099_599": {
+  "note": "Normalised Banjaluka to the standard English name Banja Luka. Kept the street name Carina ulica in the original language rather than translating it.",
+  "title": "Banja Luka. Carina ulica",
+  "was": "Banjaluka, Carina ulica"
+ },
+ "onb:AK120_044": {
+  "note": "Translated the Dutch 'Koninklijk Paleis' as Royal Palace.",
+  "title": "Amsterdam. Royal Palace",
+  "was": "Amsterdam, Koninklijk Paleis"
+ },
+ "onb:AK121_471": {
+  "note": "Translated the German 'Fischfluss' as Fish River. In Namibia this is an established name.",
+  "title": "Gibeon. Fish River",
+  "was": "Gibeon, Fischfluss"
+ },
+ "rijks:NG-2016-50-56": {
+  "note": "Translated the Dutch 'Drie gezichten' as three views. Kept the place name Kwakoegron. The 1900-1910 range is shown separately and is not in the title.",
+  "title": "Three views of Kwakoegron",
+  "was": "Drie gezichten: Kwakoegron"
  }
 }
