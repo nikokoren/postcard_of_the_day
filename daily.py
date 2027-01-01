@@ -2533,9 +2533,21 @@ def selftest(entries, day):
               master_url(by_src["rijks"]).endswith("/full/max/0/default.jpg"),
               master_url(by_src["rijks"]))
     if "loc" in by_src:
-        check("and the Library for full, which its host serves",
-              "/full/full/0/" in master_url(by_src["loc"]),
-              master_url(by_src["loc"]))
+        # A card whose printable link is a IIIF URL, not whichever one
+        # the pool happens to list first. There is a size token to pin
+        # only on those: 135 of the 12,397 Library cards are `fixed`
+        # with no IIIF answer, so their link is the plain scan -- right,
+        # and checked in the loop above, but it spells no size. The
+        # 1 January refresh listed one of them first and the run was
+        # refused over a card that was behaving correctly.
+        iiif_linked = next((e for e in entries if e.get("src") == "loc"
+                            and "/full/" in (master_url(e) or "")), None)
+        check("the pool still has a Library card with a IIIF link",
+              iiif_linked is not None)
+        if iiif_linked is not None:
+            check("and the Library is asked for full, which its host serves",
+                  "/full/full/0/" in master_url(iiif_linked),
+                  master_url(iiif_linked))
 
     sized = next((e for e in entries if e.get("w") and e.get("h_px")), None)
     if sized:
