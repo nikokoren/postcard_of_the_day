@@ -61,6 +61,14 @@ class ResultTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.accepted(result())
 
+    def test_recomposed_accent_is_the_same_source_and_keeps_catalogue_spelling(self):
+        decomposed = "Map of Cho\u0304sen"
+        self.expected["new"]["was"] = self.sources["new"]["t"] = decomposed
+        additions = self.accepted(result(was="Map of Ch\u014dsen"))
+        self.assertEqual(additions["new"]["was"], decomposed)
+        with self.assertRaises(ValueError):
+            self.accepted(result(was="Map of Chosen"))
+
     def test_existing_or_removed_cards_cannot_be_overwritten(self):
         with self.assertRaises(ValueError):
             self.accepted(result(), baseline={"new": {"title": "Human correction"}})

@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import unicodedata
 
 ROOT = Path(__file__).resolve().parent
 SCHEMA = {
@@ -31,6 +32,16 @@ def load(path):
 def sources():
     pool = load(ROOT / "pool.json")
     return {str(entry["id"]): entry for entry in pool.get("maps", pool.get("entries", []))}
+
+
+def same_text(left, right):
+    """Equal apart from Unicode composition.
+
+    Some catalogues store an accent as a separate combining mark. Models
+    return the single composed character, which looks identical and is not a
+    changed source, so it must not reject the batch it arrived in.
+    """
+    return unicodedata.normalize("NFC", left) == unicodedata.normalize("NFC", right)
 
 
 def display_date(entry):
@@ -123,10 +134,11 @@ def additions_for(result, baseline, expected, current_sources, completed=()):
         if item in baseline and (baseline[item].get("was") is None
                                  or baseline[item]["was"] == expected[item]["was"]):
             raise ValueError("provider attempted to replace an applicable correction")
-        if (fix["was"] != expected[item]["was"] or item not in current_sources
-                or fix["was"] != current_sources[item]["t"]):
+        if (not same_text(fix["was"], expected[item]["was"]) or item not in current_sources
+                or expected[item]["was"] != current_sources[item]["t"]):
             raise ValueError("source caption changed; prepare a new batch")
-        value = {key: fix[key] for key in ("was", "title", "note")}
+        # Keep the catalogue's own spelling: the feed matches it exactly.
+        value = {"was": expected[item]["was"], "title": fix["title"], "note": fix["note"]}
         problems = caption_style.changed_problems({item: value}, {})
         if fix["title"] != daily.clean_catalogue(fix["title"]):
             problems.append("caption must already match the display cleaner")

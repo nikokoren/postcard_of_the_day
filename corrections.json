@@ -4513,5 +4513,10 @@
   "note": "Translated the Dutch 'Drie gezichten' as three views. Kept the place name Kwakoegron. The 1900-1910 range is shown separately and is not in the title.",
   "title": "Three views of Kwakoegron",
   "was": "Drie gezichten: Kwakoegron"
+ },
+ "loc:2025713406": {
+  "note": "The catalogue dropped a word: the card itself is printed 'High-level line of government electric seen near Shimbashi, Tokyo', and its Japanese caption says elevated line. Rendered 'high-level line' as elevated line and 'government electric' as the government electric railway, and led with the place.",
+  "title": "Shimbashi, Tokyo. Elevated line of the government electric railway",
+  "was": "High-level of government electric seen near Shimbashi, Tokyo"
  }
 }
